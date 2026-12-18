@@ -98,3 +98,7 @@ Placeholder skills have no defined workflow yet. Do not rely on them for real wo
 - Documents are HTML-first with a Markdown source, and Word where a customer needs it.
 - Skills are client-agnostic (`<CLIENT>` placeholder) and versioned in their descriptions.
 - Sprints: two sprints per release, at most ten tasks per sprint.
+
+## Skills site
+
+`SkillsSite/` builds one HTML page per skill (latest versions only) with a left menu, and is deployed to Vercel behind a password gate. `StartStopScript/` runs the same site on a laptop (`start.bat`, `stop.bat`, `status.bat`; http://localhost:8090/). To publish after changing skills, run `SkillsSite/deploy.bat` (needs `.env` with `VERCEL_TOKEN` and `PASSWORD`; never committed).

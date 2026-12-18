@@ -1,0 +1,1 @@
+{ "name": "project-skills-site", "private": true, "description": "Project Skills: one HTML page per skill with a left menu, static site with a password gate.", "engines": { "node": "22.x" } }

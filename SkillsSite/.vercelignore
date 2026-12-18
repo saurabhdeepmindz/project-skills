@@ -1,0 +1,8 @@
+# Never upload secrets or build sources.
+.env
+.env.*
+deploy.bat
+deploy.ps1
+build_site.py
+node_modules/
+*.log
