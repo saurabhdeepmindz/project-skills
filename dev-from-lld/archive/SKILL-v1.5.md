@@ -1,0 +1,92 @@
+---
+name: dev-from-lld
+description: Story-driven replacement of the generic /dev command. Picks the next task from sprints/vN/TASKS.md, writes the named test cases first (TDD), elaborates the copied pseudo-code, saves test results and screenshots with the sprint and release (docs/releases/R<n>/sprints/S<nn>/test-results), re-runs all earlier sprints and releases as regression, runs the security scan, and keeps the LLD in step with the code (living LLD). Client-agnostic. Version 1.5 (27 Nov 2026: a defined security gate with the secure coding baseline controls and their security tests, test data seeding, security results folder, defect handling; v1.4 in archive/, which also holds v1.0 and v1.1). The earlier title said v1.4 while this description said 1.2; both now say 1.5.
+---
+
+# dev-from-lld (v1.5)
+
+Use as `/dev`. One task per run. Do not call the generic `dev` skill; follow this file.
+
+**Console checkpoints (mandatory).** Print a visible banner at each point so the user can see the run has crossed it: `/dev checkpoint: TASK PICKED`, `TESTS WRITTEN AND FAILING`, `TESTS PASSING (counts)`, `REGRESSION BASELINE GREEN`, `RESULTS SAVED (folder)`, `REGRESSION CLOSING GREEN`, `SECURITY CONTROLS TESTED (n controls, n security tests passing)`, `SECURITY SCAN PASSED`, `LLD IN STEP (version)`, `TASK CLOSED (commit)`. Use the form: a line of `=`, the text, the counts, a line of `=`.
+
+**Decisions first.** Before coding, read the "Decisions already taken" part of the foundation document (`docs/foundation/PROJECT-FOUNDATION-v*.md`) and the Standard. Where the code or the pseudo-code disagrees with a decision (for example Prisma is the only ORM; repositories are abstract classes with only `database.ts` files importing Prisma; the failure body is `{error:{code,message,fields[]}}`), stop and ask.
+
+**Where things live.** Sprint papers (`TASKS.md`) are in the documents project and are not committed; the code is in `source-code/backend` and `source-code/frontend`, each its own git repository. Commit in the repository that holds the code. Commands are in each repository's `README.md` (back end: `npm test`, `npm run lint`, `npm run build:all`; Postgres and Redis through `docker compose up -d`). The task names its sub-task, test cases, files and the pseudo-code it started from.
+
+## Step 1 - Pick and read
+Take the first unchecked task of the latest `<docs root>/docs/releases/R<n>/sprints/S<nn>/TASKS.md` (P0 first). When a sprint is finished, write its `WALKTHROUGH.md` in the same folder. Read the task, the pseudo-code file(s) it names, the sub-task card and the story's acceptance criteria. Announce: `Working on Task N [ST-...]`.
+
+**Security reading (v1.5).** If the sub-task card has an **OWASP** row (or the story has `AC-SEC-...` criteria), also read: the LLD's **OWASP control table** (section 7a) rows for this sub-task, the platform class to **reuse** (named in the card's "Depends on"), the `@owasp` tag in the pseudo-code, and the story's security test IDs (`S01`, ...). Announce them: `Security: A03 · AC-SEC-... · reuse <class> · test TC-...-S01`.
+
+**Defect tasks (v1.5).** A task that names a defect (`DEF-<MODULE>-nnn`) is **not coded here**: a defect fix goes through the fix copy in the LLD, review and `merge-accepted-fixes`. `/dev` does only what the task says: write the **failing test** of the defect, or write the **fix proposal** (the LLD and pseudo-code copy with the yellow `<mark class="fix">` marks and `@fix` tags under `docs/defects/fixes/DEF-.../`). If the task asks for code on main for a defect, stop and ask. Rules: `reference/DEFECT-SEVERITY-v0.2.md`.
+
+## Step 2 - Write the tests first
+- Use the **test-case IDs** of the task. Each test has the header `@tc @story @ac @contract @subtask` and an "In plain words" line (Standard section 10).
+- Tools: Jest (back end), Vitest (front end), pytest (API and contract), Playwright (end to end). Run every tool the task names (Jest and pytest for the back end; Vitest and Playwright for the front end), and the whole existing suite at the end, so nothing earlier breaks. Browser mode keeps screenshots, video and trace; API mode keeps traces only and adds no fake screenshots (no browser, no screenshot). Playwright artifacts are proof for the team: never delete or git-ignore them.
+- Run them and watch them fail for the right reason.
+- **Security tests (v1.5).** Each security criterion has one `S` test (`TC-<epic>-<story>-S<nn>`): pytest on the API for Backend and Integration, Playwright for Frontend. Write it first from the criterion's Given / When / Then: it must test the **behaviour** (refused, logged, locked, masked), through the real entry point, **not** the internal call. A security test that passes before the control exists is a wrong test; fix the test, not the code.
+- **Test data (v1.5).** If the task names a dataset, seed it before the tests (the named seed of `create-test-data` when that skill exists; otherwise the fixtures the task lists) into the **test** database only, never into a shared or real one, and remove it afterwards. Data is synthetic: never real people, employees, vendors or credentials. Security tests may use hostile input strings (injection, script, oversize) from the dataset.
+
+## Step 3 - Elaborate the code
+- Start from the copied pseudo-code. Replace each `// TODO:` step with code; keep the header, the class RTM block, the method tags and the dependencies.
+- Set `@status elaborated` on a method when it is written and `built` when its tests pass.
+- Respect the limits: one class per file, 250 lines (200 for a component), 30 per method, 4 parameters, nesting 3.
+- No secret, token or password in code or in logs.
+- **Reuse the platform security classes** named in the card (access guard, validator, audit interceptor and so on); do not write a second copy. Keep the `@owasp <code> <AC-SEC-id>` tag in the class block. A class that carries a control is set to `@status built` **only when its security test (`S`) passes**.
+
+## Step 4 - Run the tests and save the results
+- All tests of the task pass. Results go **with the sprint**: `docs/releases/R<n>/sprints/S<nn>/test-results/<layer>/<YYYY-MM-DD>_<run>/` where `<layer>` is `jest`, `pytest`, `vitest`, `e2e` or **`security`** (the `S` tests, v1.5): report, counts, screenshots named `<TC-ID>_<step>.png`, traces, and a one-line `summary.md`. End-to-end journeys that span sprints go to `docs/releases/R<n>/test-results/e2e/<date>_<run>/`. Never overwrite an earlier run and never delete saved artifacts. Keep the sprint's `test-results/summary.md` and `docs/modules/<MODULE>/test-results-index/INDEX.md` up to date.
+
+## Regression (every sprint and release)
+- **Baseline task (Task 0 of the sprint).** Run all earlier tests first (Jest, pytest and, once the front end exists, Vitest and Playwright), **including the security (`S`) tests of every earlier sprint** (v1.5: a control that regresses is a defect, S1 or S2 by the severity reference). Save to `.../test-results/regression/<date>_baseline/`. Not green: stop, report which test cases fail and since which sprint; do not start the sprint and do not edit an earlier test to pass.
+- **Closing task.** Run the same set plus the new tests; save to `.../regression/<date>_closing/`; compare with the baseline (counts and test-case IDs). Earlier cases must all pass and none may be newly skipped. A skip is allowed only for a case that names a later, unbuilt story.
+- **Release gate.** In the sprint that closes a release, also run the regression of all earlier releases; save to `docs/releases/R<n>/test-results/regression/<date>_release/`; write the result and the go / no-go in `RELEASE.md`. A failure blocks the client UAT week.
+- Show the banner `/dev checkpoint: REGRESSION BASELINE GREEN (counts)` and `REGRESSION CLOSING GREEN (counts, none lost)`.
+- A front-end regression (Vitest and the visual Playwright baselines) is run in every sprint that touches the front end, and once per release otherwise.
+
+## Step 5 - Security gate (v1.5)
+The gate has five parts. All must pass before the task can close. Tools are the ones named in the project foundation (for example a static-analysis tool such as Semgrep and the package manager's dependency audit); this skill does not pin them.
+
+1. **Security tests.** Every `S` test of the task passes. Show the banner `/dev checkpoint: SECURITY CONTROLS TESTED (n controls, n security tests passing)`.
+2. **Control check.** If the LLD has an OWASP control table: `create-epic-lld/scripts/check_owasp.py --lld <latest LLD> --stories <stories.json> --pseudo <pseudo-code or source folder> --require` prints RESULT: PASS (every control class carries its `@owasp` tag; the table matches the stories). Use the full path under `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\`.
+3. **Static analysis and dependency audit.** Run both on the files of the task. Rate each finding with the severity of `reference/DEFECT-SEVERITY-v0.2.md` (S1 to S4).
+4. **Secrets.** No secret, token, key or password in the code, the tests, the fixtures or the logs (static scan or search).
+5. **Findings.** **S1 and S2: fix them now**, run the tests again, and the task does not close while one is open. **S3 and S4: log them** in the defect register (`docs/defects/DEFECT-REGISTER.csv`, status Open, evidence path, severity proposed in blue) and list them in the sprint summary; do not widen the task to fix them. A dependency finding with no fix available is logged with the reason and is an owner decision.
+
+Then show `/dev checkpoint: SECURITY SCAN PASSED`. If a tool is not installed, say so; never print the banner for a check that was not run.
+
+The **performance run**, the whole-system security run and the OWASP suite belong to the `run-tests` skill at release gates, not to `/dev`. `/dev` keeps the `S` tests of earlier sprints in the regression (see Regression).
+
+## Step 6 - Keep the LLD in step (living LLD)
+If the code differs from the pseudo-code (a better design, a fix, a changed rule):
+1. Update the pseudo-code file in `docs/modules/<MODULE>/lld/<EPIC>/pseudo-code/` and the LLD text.
+2. Raise the LLD version and move the old version to `archive/`.
+3. Set `@lld-synced` in every file of the story to the new version.
+4. Run `create-epic-lld\scripts\check_pseudo.py` and `create-subtasks\scripts\check_subtasks.py` (both under `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\`; use the full path); both must print RESULT: PASS. For a story and LLD written from v1.2 / v1.3 on, add `check_subtasks.py --require-owasp` and `check_owasp.py --require` (step 5, part 2); a control that changed in the code changes section 7a of the LLD in the same piece of work.
+
+A class is never added without a line in the LLD: change the LLD first.
+
+## Step 7 - Close the task
+Mark the task `[x]` with the date, a one-line note, the test counts and the result folder. Commit as `feat(<scope>): <what> [US-...][ST-...]` with the test counts and the scan result.
+
+## Rules
+- Never skip the tests-first step, the security scan or the regression tasks.
+- One task per run. A bug found elsewhere becomes a new task, not a fix. **From v1.5 it is also logged as a defect** in `docs/defects/DEFECT-REGISTER.csv` (status Open, with the test or steps, evidence and a proposed severity); the RCA, the recommended fix and the developer decision are filled in by the defect process, not here.
+- Never set a security-carrying class to `built` before its `S` test passes; never edit a security test to make it pass; never print a security banner for a check that was not run.
+- Never put real data, real credentials or a real person's details in a seed, a fixture or a test.
+- UI work follows Standard section 9 (UX4G first, tokens, `tw:` layout) and uses `data-testid`.
+
+## Folder and page rules (project standard, added 26 Nov 2026)
+- **One folder per module.** Every artifact of a module lives under `docs/modules/<MODULE-CODE>/` (the code only, for example `ADM-A1`, because Windows stops at 260 characters in a path): `epics/<epic-folder>/`, `stories/<epic-folder>/`, `lld/<EPIC>/` (with `pseudo-code/`), `subtasks/<EPIC>/`, `coverage/`, `rtm/`, `test-results-index/INDEX.md`, and `MODULE-HOME.md`. Project-wide papers stay in `docs/` (foundation, standards, module-checklist, releases, master index). To find the module of an epic, look for the epic id under `docs/modules/*/` or read `docs/module-checklist/MODULE-CHECKLIST.md`.
+- **Every HTML page has a left menu** (sticky on a wide screen, a Menu button on a phone, built from the headings). Use the skill's renderer, which adds it; never publish a hand-written page without it. A page with fewer than four headings gets more headings (for example "Related documents") rather than going without a menu.
+- Earlier versions go to `archive/` inside the folder that holds the file; a new version is a new file.
+- A new document or skill is added to `docs/MASTER-INDEX.md`; a new module gets a `MODULE-HOME.md`, a row in `docs/modules/README.md` and a row in the module checklist.
+
+## High-fidelity design (added 26 Nov 2026, v1.3)
+Build every screen from the HF page: use the ported stylesheet and the HF markup, texts and icons (`check-hf-fidelity`); do not re-draw it with another component library. Write the UX spec first and see it fail; after the code, run `UX=1 npx playwright test ux/`, **read each `diff.png`**, fix the application until every screen is within its limit, and save the pictures with the sprint. A front-end task is not closed while a UX test of its screens fails. A difference you cannot or should not fix is shown to the user as a decision (never silently accepted) and recorded as `accepted` in the screen entry. If the HF page and the story or the API disagree (a field the API does not give), say so in the LLD change list and build what the API can give.
+
+## Publish the results (added 26 Nov 2026)
+At the end of a sprint (and at every release gate) run `publish-releases-site` so the team can read the sprint papers, the test summary and the UX pictures in the browser; tell the user which pages work only after the site is deployed.
+
+## Coming soon and UX decisions (added 26 Nov 2026, v1.4)
+Never leave a control of the design disabled or missing because its story is later: link it to the Coming soon page and register it (`check-hf-fidelity`). When you build the real screen, replace the placeholder at the same address and close the register line. Write every UX decision with its screen name and HF id in the text of the decision (`UX-ACC-nn · <screen> (<HF id>)`), in the sprint summary and in `RELEASE.md`.

@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""
+init_structure.py - install the structure checkers and their configuration into a project (client-agnostic).
+
+Usage:
+    python -I init_structure.py --root <project folder> [--profile nextjs-nestjs] [--frontend frontend] [--backend backend] [--author "Team name"] [--update]
+
+What it does (nothing that exists is overwritten; --update replaces only the two checker scripts):
+  1. <frontend>/scripts/check-structure.mjs (+ .d.mts) and <backend>/scripts/check-structure.js
+  2. <frontend>/structure.config.json, <backend>/structure.config.json and an empty structure-allowlist.json in each (the rules as data)
+  3. package.json of each side: a script "lint:structure"; the existing "lint" script gets "&& node scripts/check-structure..." appended
+  4. <root>/structure.profile.json (folder names and author, read by new_item.py)
+Prints RESULT: PASS or RESULT: FAIL.
+"""
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[1]
+
+
+def copy(src: Path, dst: Path, update: bool = False):
+    if dst.exists() and not update:
+        print(f"  kept     {dst}")
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst)
+    print(f"  {'updated ' if dst.exists() and update else 'created '} {dst}")
+
+
+def wire(package: Path, command: str):
+    if not package.exists():
+        print(f"  no package.json at {package}: add the script \"lint:structure\": \"{command}\" by hand")
+        return
+    data = json.loads(package.read_text(encoding="utf-8"))
+    scripts = data.setdefault("scripts", {})
+    scripts.setdefault("lint:structure", command)
+    lint = scripts.get("lint")
+    if lint and "check-structure" not in lint:
+        scripts["lint"] = f"{lint} && {command}"
+    package.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"  scripts  {package}: lint:structure, lint")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", required=True)
+    ap.add_argument("--profile", default="nextjs-nestjs")
+    ap.add_argument("--frontend", default="frontend")
+    ap.add_argument("--backend", default="backend")
+    ap.add_argument("--author", default="Project team")
+    ap.add_argument("--update", action="store_true", help="replace the two checker scripts with the skill's version")
+    a = ap.parse_args()
+    root = Path(a.root)
+    profile = SKILL / "profiles" / a.profile
+    if not profile.is_dir():
+        print(f"RESULT: FAIL (no profile {a.profile} in {SKILL / 'profiles'})")
+        return 1
+    fe, be = root / a.frontend, root / a.backend
+    if not fe.is_dir() or not be.is_dir():
+        print(f"RESULT: FAIL ({fe} or {be} is not a folder; use --frontend and --backend)")
+        return 1
+    copy(SKILL / "scripts/check-structure.mjs", fe / "scripts/check-structure.mjs", a.update)
+    copy(SKILL / "scripts/check-structure.d.mts", fe / "scripts/check-structure.d.mts", a.update)
+    copy(SKILL / "scripts/check-structure.js", be / "scripts/check-structure.js", a.update)
+    copy(profile / "frontend.structure.config.json", fe / "structure.config.json")
+    copy(profile / "backend.structure.config.json", be / "structure.config.json")
+    for side in (fe, be):
+        allow = side / "structure-allowlist.json"
+        if not allow.exists():
+            allow.write_text("[]\n", encoding="utf-8")
+            print(f"  created  {allow}")
+    wire(fe / "package.json", "node scripts/check-structure.mjs .")
+    wire(be / "package.json", "node scripts/check-structure.js .")
+    prof = root / "structure.profile.json"
+    if not prof.exists():
+        data = json.loads((profile / "structure.profile.json").read_text(encoding="utf-8"))
+        data.update({"frontend": a.frontend, "backend": a.backend, "author": a.author})
+        prof.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(f"  created  {prof}")
+    else:
+        print(f"  kept     {prof}")
+    print("RESULT: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

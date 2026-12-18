@@ -1,0 +1,168 @@
+{
+ "notes": [
+  "Requirements and design: BA and UX full time; Architect and PM part time.",
+  "Sprints: full team on board; single public holidays (India) are absorbed.",
+  "Test week: developers ramp down to fixes; QA and DevOps peak. Final UAT: fix team part time. Go-live and hypercare: core team only.",
+  "Offline option: one extra front-end engineer (SE — Front end, 2 people) in the sprints."
+ ],
+ "ver": "v1",
+ "readme": "v1 (19 Nov 2026): option twin team — base team plus one front-end engineer for offline mode.",
+ "team": [
+  [
+   "Project Manager",
+   "Project Manager",
+   "Delivery, governance, reporting, change control",
+   1,
+   [
+    0.3,
+    0.3,
+    0.4,
+    0.2,
+    0.15
+   ]
+  ],
+  [
+   "Solution Architect",
+   "Solution Architect",
+   "HLD, build-phase design reviews, integration spikes, security sign-off",
+   1,
+   [
+    0.5,
+    0.1,
+    0.2,
+    0.1,
+    0.05
+   ]
+  ],
+  [
+   "Team Lead (full stack)",
+   "Team Lead",
+   "Next.js + NestJS, code reviews, sprint technical lead",
+   1,
+   [
+    0.4,
+    1,
+    0.75,
+    0.4,
+    0.2
+   ]
+  ],
+  [
+   "Business Analyst",
+   "Senior Software Engineer (SSE)",
+   "PRD/FRD, user stories, UAT coordination",
+   1,
+   [
+    1,
+    0.2,
+    0.25,
+    0.4,
+    0.1
+   ]
+  ],
+  [
+   "UI/UX & Branding Designer",
+   "Senior Software Engineer (SSE)",
+   "Wireframes, design system, responsive layouts",
+   1,
+   [
+    1,
+    0.1,
+    0,
+    0,
+    0
+   ]
+  ],
+  [
+   "SSE — Front end (Next.js)",
+   "Senior Software Engineer (SSE)",
+   "Next.js, React, TypeScript, Tailwind",
+   1,
+   [
+    0.1,
+    1,
+    0.5,
+    0.2,
+    0.15
+   ]
+  ],
+  [
+   "SSE — Back end (NestJS / PostgreSQL)",
+   "Senior Software Engineer (SSE)",
+   "NestJS, Objection.js, Knex.js, integration connectors",
+   1,
+   [
+    0.1,
+    1,
+    0.5,
+    0.2,
+    0.1
+   ]
+  ],
+  [
+   "SSE — DevOps & Security (AWS)",
+   "Senior Software Engineer (SSE)",
+   "Terraform, ECS, CI/CD, WAF, security & performance tests (k6)",
+   1,
+   [
+    0.25,
+    0.15,
+    1,
+    0.1,
+    0.4
+   ]
+  ],
+  [
+   "SSE — QA Lead",
+   "Senior Software Engineer (SSE)",
+   "Test strategy & UAT coordination; also designs and executes tests",
+   1,
+   [
+    0.2,
+    0.25,
+    1,
+    0.4,
+    0.1
+   ]
+  ],
+  [
+   "SE — Front end (Next.js)",
+   "Software Engineer (SE)",
+   "Screens, forms, responsive UI",
+   2,
+   [
+    0,
+    0.4,
+    0.3,
+    0.15,
+    0
+   ]
+  ],
+  [
+   "SE — Back end & integration (NestJS)",
+   "Software Engineer (SE)",
+   "APIs, workflow features, integrations",
+   1,
+   [
+    0,
+    0.5,
+    0.5,
+    0.25,
+    0.1
+   ]
+  ],
+  [
+   "SE — QA Engineer",
+   "Software Engineer (SE)",
+   "Functional & integration test execution, regression, UAT defect verification",
+   1,
+   [
+    0,
+    0.5,
+    1,
+    0.4,
+    0.1
+   ]
+  ]
+ ]
+}

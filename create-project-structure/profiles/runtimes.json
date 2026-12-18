@@ -1,0 +1,31 @@
+{
+  "_note": "Presets for --runtime. A runtime library is the one place that imports a heavy or swappable runtime (rule B16). Add a preset here to support a new kind of project; nothing else changes.",
+  "vision": {
+    "lib": "ml_runtime",
+    "imports": [
+      "onnxruntime",
+      "cv2"
+    ]
+  },
+  "documents": {
+    "lib": "document_runtime",
+    "imports": [
+      "fitz",
+      "pymupdf",
+      "pypdf",
+      "pdfplumber",
+      "pdfminer",
+      "pytesseract",
+      "ocrmypdf",
+      "easyocr"
+    ]
+  },
+  "llm": {
+    "lib": "llm_runtime",
+    "imports": [
+      "anthropic",
+      "openai",
+      "litellm"
+    ]
+  }
+}

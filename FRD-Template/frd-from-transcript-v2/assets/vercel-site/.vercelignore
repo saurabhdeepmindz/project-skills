@@ -1,0 +1,6 @@
+# Never upload secrets or build sources.
+.env
+.env.*
+deploy.bat
+node_modules/
+*.log

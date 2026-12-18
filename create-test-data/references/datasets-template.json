@@ -1,0 +1,22 @@
+{
+  "version": "0.1",
+  "project": "<PROJECT>",
+  "environmentGuard": { "variable": "APP_ENV", "allowed": ["test", "staging"] },
+  "api": { "contract": "<relative path to the OpenAPI file>", "baseUrlVariable": "TEST_API_BASE_URL", "tokenVariable": "TEST_ADMIN_TOKEN", "tokenHeader": "Authorization", "tokenPrefix": "Bearer " },
+  "testPasswordPrefix": "TEST-",
+  "unitKinds": ["<tenant or company>"],
+  "runOrder": ["<set ids in the order they must be built>"],
+  "sets": [
+    {
+      "id": "D1", "name": "<set name>", "owner": "<person or team>", "purpose": "<one sentence>",
+      "usedBy": ["<test case IDs>"], "build": "seed | generate | identity | manual", "onRequestOnly": false,
+      "entities": [
+        { "kind": "<kind>", "key": "<stable-key>", "operation": "<contract ID>", "as": "<optional token variable>",
+          "body": { "name": "<value or ref:other-key>" },
+          "find": { "operation": "<list operation ID>", "match": "name" },
+          "after": [ { "operation": "<contract ID>", "pathParams": { "<param>": "ref:<key>" } } ],
+          "remove": { "operation": "<contract ID>", "idParam": "<path parameter>" } }
+      ]
+    }
+  ]
+}

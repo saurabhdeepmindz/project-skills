@@ -1,0 +1,1 @@
+{ "name": "fdapi-sow-site", "private": true, "description": "FaceDetectAPI (FDAPI) FRD and design pages for ABC, static site with a password gate.", "engines": { "node": "22.x" } }

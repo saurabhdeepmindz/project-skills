@@ -1,0 +1,76 @@
+/* Font wiring of the ported high-fidelity stylesheet (hand-written; the generated file hf-auth.css is never edited).
+   The application loads Noto Sans through next/font under a generated family name; the design names "Noto Sans". */
+.hf-scope,
+.hf-admin {
+  --font-body: var(--font-noto-sans), "Noto Sans", system-ui, sans-serif;
+  --font-heading: var(--font-noto-sans), "Noto Sans", system-ui, sans-serif;
+}
+.hf-scope .hf-mono,
+.hf-scope .hf-input.hf-mono,
+.hf-scope code,
+.hf-admin .hf-mono,
+.hf-admin .hf-input.hf-mono,
+.hf-admin code {
+  font-family: var(--font-noto-mono), "Noto Sans Mono", ui-monospace, Consolas, monospace;
+}
+
+/* The design page has no scrollbar gutter; the application reserves one on every page (scrollbar-gutter: stable), which moves a centred layout by half a gutter. */
+html:has(.hf-scope),
+html:has(.hf-admin) {
+  scrollbar-gutter: auto;
+}
+
+/* The application's reset (Bootstrap-style) sets vertical-align: middle on images and icons; the design page has no such reset. */
+.hf-scope svg,
+.hf-scope img,
+.hf-admin svg,
+.hf-admin img {
+  vertical-align: baseline;
+}
+
+/* The application's reset makes definition terms bold; the design does not. */
+.hf-scope dt,
+.hf-admin dt {
+  font-weight: 400;
+}
+
+/* Permission matrix (HF-ADM-03): the role form also uses a class "perm" (a flex row); inside the matrix it is a plain table cell. */
+.hf-admin .hf-matrix td.hf-perm,
+.hf-admin .hf-matrix th.hf-perm {
+  display: table-cell;
+}
+.hf-admin .hf-matrix th a {
+  text-decoration: underline;
+}
+/* Hidden text (sr-only) inside a scrolling table must be clipped by it, so it cannot widen the page. */
+.hf-admin .hf-table-wrap {
+  position: relative;
+}
+
+/* Excel Import (HF-ADM-05): "pick" is also the name of the person list of the assign drawer; the choice grid keeps its own look. */
+.hf-admin .hf-pick[role='radiogroup'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-md);
+  align-items: stretch;
+  padding: 0;
+  border-bottom: 0;
+}
+@media (max-width: 1199px) {
+  .hf-admin .hf-pick[role='radiogroup'] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .hf-admin .hf-pick[role='radiogroup'] {
+    grid-template-columns: 1fr;
+  }
+}
+.hf-admin .hf-pick[role='radiogroup'] input {
+  margin: 3px 3px 3px 5px;
+}
+
+/* Sign-in screens: a plain link (no class) is underlined, as in the high-fidelity design (footer links, Forgot password?, Sign out). Found by the UX comparison of 27 Nov 2026. */
+.hf-scope.hf-auth-body a:not([class]) {
+  text-decoration: underline;
+}

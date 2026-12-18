@@ -1,0 +1,26 @@
+{
+ "code": "APR", "label": "Approver", "role": "Approver",
+ "ia_png": "IA-02-Approver.png", "wireframes": "wireframes/",
+ "pages": ["p20", "p21"],
+ "screens": {
+  "APR-20": {"title": "Dashboard and inbox", "source": "Screen #20", "workflow": "AP-01"},
+  "APR-21": {"title": "Proposal action", "source": "Screen #21", "workflow": "AP-02"}
+ },
+ "shell": {
+  "nav": [
+   {"id": "dash", "label": "Dashboard", "icon": "dashboard", "href": "HF-APR-20-dashboard.html"},
+   {"id": "inbox", "label": "Inbox", "icon": "inbox", "href": "HF-APR-20-dashboard.html#inbox", "badge": "3"},
+   {"id": "track", "label": "Instructions I track", "icon": "layers", "href": "../05-Tracker/HF-TRK-33-my-instructions.html", "badge": "1"}
+  ],
+  "notifications": [
+   {"id": "n1", "role": "Approver", "ic": "inbox", "tone": "info", "t": "2026-12-05T09:05", "title": "Waiting for your action: GEN/26-27/00012", "body": "C. Iyer forwarded Office chairs, HO.", "href": "HF-APR-21-proposal-action.html", "unread": 1}
+  ]
+ },
+ "index": {
+  "intro": "Sample IA built by the skill's kit: two screens, five states, one dialog.",
+  "how_to_review": "Open each state from the review strip; try Return without a comment (a reason is needed).",
+  "links": [["Approver IA diagram", "IA-02-Approver.png"]],
+  "decisions": [["AP-D1", "Return to whom", "Only the previous user (sample answer)", "Agreed 05-Dec"], ["AP-D2", "Reminder timing", "To confirm with the customer", "Open · T-003"]],
+  "notes": [["Menu per the IA; the capability IA adds its own item."], ["Same kit as every other IA."]]
+ }
+}

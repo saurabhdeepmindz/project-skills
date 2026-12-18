@@ -1,0 +1,13 @@
+{
+ "_note": "Documents copied into the site as each pipeline step produces them. Edit/add a row when a skill makes a new kind of document. A row is skipped until its source has an index.html (or the file named in 'entry').",
+ "sections": [
+  {"from": "docs/FRD", "to": "FRD", "title": "Functional Requirements (FRD)", "sub": "Requirements, workflows, wireframes, queries for the customer",
+   "skip": ["wireframes-src", "_build", "_work", "__pycache__", "archive", "review"], "skip_suffix": [".master.json", ".pyc"]},
+  {"from": "docs/HLD", "to": "HLD", "title": "High-Level Design (HLD)", "sub": "Architecture, hosting, technology", "skip": ["archive", "_work"]},
+  {"from": "docs/ProjectStructure", "to": "ProjectStructure", "title": "Project structure", "sub": "Repository layout and checker profile", "skip": ["archive"]},
+  {"from": "docs/SystemDesign", "to": "system-design", "title": "System guide (visual style)", "sub": "Colours, type, spacing, components", "skip": ["archive"]},
+  {"from": "docs/HF-Mockups/HighFidelity", "to": "HighFidelity", "title": "High-fidelity screens", "sub": "Clickable screens for team review", "skip": ["archive"]},
+  {"from": "docs/Estimation", "to": "Estimation", "title": "Estimation", "sub": "Effort estimate", "entry": "index.html", "skip": ["archive", "build"]},
+  {"from": "docs/openapi", "to": "openapi", "title": "API contract (OpenAPI)", "sub": "Public API for tenants and third-party systems", "skip": ["archive"]}
+ ]
+}

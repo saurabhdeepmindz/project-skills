@@ -1,0 +1,366 @@
+{
+  "doc": {
+    "id": "SOW",
+    "title": "Acme OMS SOW v1",
+    "kind": "sow",
+    "section_map": "actors=4.2 modules=4.3 features=5.2:M001 screens=5.3:M001 integrations=5.4:M001 workflows=6.1:M001 integration=6.3:M001 integrated=6.2",
+    "file": "/home/claude/skill/frd-from-transcript/samples/acme/restructured/Acme_SOW_v1.docx"
+  },
+  "actors": [
+    {
+      "source_id": "A1",
+      "name": "Order desk clerk",
+      "text": "Takes customer orders by phone.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "User",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Ref": "A1",
+        "Actor": "Order desk clerk",
+        "Type": "User",
+        "Notes": "Takes customer orders by phone."
+      },
+      "section": "4.2",
+      "label": null
+    },
+    {
+      "source_id": "A2",
+      "name": "Warehouse supervisor",
+      "text": "Picks and dispatches.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "User",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Ref": "A2",
+        "Actor": "Warehouse supervisor",
+        "Type": "User",
+        "Notes": "Picks and dispatches."
+      },
+      "section": "4.2",
+      "label": null
+    },
+    {
+      "source_id": "A3",
+      "name": "Finance system",
+      "text": "Receives the order reference for invoicing.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "System",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Ref": "A3",
+        "Actor": "Finance system",
+        "Type": "System",
+        "Notes": "Receives the order reference for invoicing."
+      },
+      "section": "4.2",
+      "label": null
+    }
+  ],
+  "modules": [
+    {
+      "source_id": "M001",
+      "name": "Sales Order Desk",
+      "text": "Take and record customer orders.",
+      "group": null,
+      "actor": "",
+      "scope": "In scope",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Ref": "M001",
+        "Module": "Sales Order Desk",
+        "Purpose": "Take and record customer orders.",
+        "Scope": "In scope"
+      },
+      "section": "4.3",
+      "label": null
+    },
+    {
+      "source_id": "M002",
+      "name": "Fulfilment",
+      "text": "Pick, pack and dispatch saved orders.",
+      "group": null,
+      "actor": "",
+      "scope": "Later phase",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Ref": "M002",
+        "Module": "Fulfilment",
+        "Purpose": "Pick, pack and dispatch saved orders.",
+        "Scope": "Later phase"
+      },
+      "section": "4.3",
+      "label": null
+    }
+  ],
+  "features": [
+    {
+      "source_id": "M1.1",
+      "name": "Order entry",
+      "text": "Clerk records an order while the customer is on the call.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Feature ID": "M1.1",
+        "Feature": "Order entry",
+        "Full Description & Behaviour": "Clerk records an order while the customer is on the call."
+      },
+      "section": "5.2",
+      "label": null,
+      "module": "M001"
+    },
+    {
+      "source_id": "M1.2",
+      "name": "Order reference",
+      "text": "The system issues a reference ORD-YYYY-NNNN when the order is saved.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Feature ID": "M1.2",
+        "Feature": "Order reference",
+        "Full Description & Behaviour": "The system issues a reference ORD-YYYY-NNNN when the order is saved."
+      },
+      "section": "5.2",
+      "label": null,
+      "module": "M001"
+    },
+    {
+      "source_id": "M1.3",
+      "name": "Account field set",
+      "text": "Optional fields shown per customer account.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Feature ID": "M1.3",
+        "Feature": "Account field set",
+        "Full Description & Behaviour": "Optional fields shown per customer account."
+      },
+      "section": "5.2",
+      "label": null,
+      "module": "M001"
+    },
+    {
+      "source_id": "M1.4",
+      "name": "Repeat order",
+      "text": "Copy a previous order of the same customer.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "Feature ID": "M1.4",
+        "Feature": "Repeat order",
+        "Full Description & Behaviour": "Copy a previous order of the same customer."
+      },
+      "section": "5.2",
+      "label": null,
+      "module": "M001"
+    }
+  ],
+  "screens": [
+    {
+      "source_id": "S01",
+      "name": "Order Capture",
+      "text": "Enter a phone order and get its reference.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "ID": "S01",
+        "Screen": "Order Capture",
+        "Purpose": "Enter a phone order and get its reference."
+      },
+      "section": "5.3",
+      "label": null,
+      "module": "M001"
+    },
+    {
+      "source_id": "S02",
+      "name": "Order Search",
+      "text": "Find an order by reference or customer.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "ID": "S02",
+        "Screen": "Order Search",
+        "Purpose": "Find an order by reference or customer."
+      },
+      "section": "5.3",
+      "label": null,
+      "module": "M001"
+    }
+  ],
+  "integrations": [
+    {
+      "source_id": "I01",
+      "name": "Finance system",
+      "text": "",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "Out",
+      "columns": {
+        "ID": "I01",
+        "System": "Finance system",
+        "Direction": "Out",
+        "Data": "Order reference and customer account on save."
+      },
+      "section": "5.4",
+      "label": null,
+      "module": "M001"
+    }
+  ],
+  "workflows": [
+    {
+      "source_id": "W1",
+      "name": "Capture a phone order",
+      "text": "Call -> enter reference and date -> save -> reference read back",
+      "group": null,
+      "actor": "Order desk clerk",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "#": "W1",
+        "Workflow": "Capture a phone order",
+        "Steps": "Call -> enter reference and date -> save -> reference read back",
+        "Actor": "Order desk clerk"
+      },
+      "section": "6.1",
+      "label": null,
+      "module": "M001"
+    },
+    {
+      "source_id": "W2",
+      "name": "Reserve stock for an order",
+      "text": "Order saved -> stock reserved per line",
+      "group": null,
+      "actor": "System",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "#": "W2",
+        "Workflow": "Reserve stock for an order",
+        "Steps": "Order saved -> stock reserved per line",
+        "Actor": "System"
+      },
+      "section": "6.1",
+      "label": null,
+      "module": "M001"
+    },
+    {
+      "source_id": "W3",
+      "name": "Send the order reference to finance",
+      "text": "Order saved -> reference and account sent -> acknowledged",
+      "group": null,
+      "actor": "Finance system",
+      "scope": "",
+      "srcref": "",
+      "uses": "",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "#": "W3",
+        "Workflow": "Send the order reference to finance",
+        "Steps": "Order saved -> reference and account sent -> acknowledged",
+        "Actor": "Finance system"
+      },
+      "section": "6.3",
+      "label": null,
+      "module": "M001",
+      "kind": "integration"
+    },
+    {
+      "source_id": "IBW1",
+      "name": "Phone order to invoiced reference",
+      "text": "A trade customer phones in an order for next week.",
+      "group": null,
+      "actor": "",
+      "scope": "",
+      "srcref": "",
+      "uses": "W1, W2, W3",
+      "type": "",
+      "band": "",
+      "direction": "",
+      "columns": {
+        "ID": "IBW1",
+        "Business workflow": "Phone order to invoiced reference",
+        "Scenario": "A trade customer phones in an order for next week.",
+        "Module workflows used": "W1, W2, W3"
+      },
+      "section": "6.2",
+      "label": null,
+      "module": null,
+      "kind": "integrated"
+    }
+  ],
+  "unparsed": [],
+  "missing_sections": []
+}

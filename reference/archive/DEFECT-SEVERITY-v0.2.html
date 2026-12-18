@@ -1,0 +1,559 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Defect severity, record and fix loop</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Defect severity, record and fix loop</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-severity-and-priority-are-different-things'>1. Severity and priority are different things</a></li><li><a href='#2-severity-levels'>2. Severity levels</a></li><li><a href='#3-rules-that-set-or-change-the-level'>3. Rules that set or change the level</a></li><li><a href='#4-release-gate-rules'>4. Release gate rules</a></li><li><a href='#5-the-defect-register'>5. The defect register</a><ul><li><a href='#51-columns'>5.1 Columns</a></li><li><a href='#52-status-flow'>5.2 Status flow</a></li></ul></li><li><a href='#6-rca-categories'>6. RCA categories</a><ul><li><a href='#6a-reopen-rca-categories'>6a. Reopen RCA categories</a></li></ul></li><li><a href='#7-recommended-fix-and-how-it-is-shown'>7. Recommended fix and how it is shown</a></li><li><a href='#8-developer-agreement'>8. Developer agreement</a></li><li><a href='#9-defect-release-and-defect-sprint'>9. Defect release and defect sprint</a><ul><li><a href='#9a-when-not-every-defect-of-a-sprint-is-fixed'>9a. When not every defect of a sprint is fixed</a></li></ul></li><li><a href='#10-how-other-skills-use-this-file'>10. How other skills use this file</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="defect-severity-record-and-fix-loop-reusable-for-any-project-v02">Defect severity, record and fix loop — reusable for any project (v0.2)</h1>
+<p>Version 0.2 · 27 Nov 2026 (v0.1 is in <code>archive/</code>) · severity names and gate rules accepted by Saurabh on 27 Nov 2026; v0.2 adds release and sprint numbers, reopen with its own RCA, and the fix review and merge steps. Items marked <strong>[S]</strong> are Deepmindz suggestions that become rules when this document is accepted. It is read by <code>run-tests</code>, <code>dev-from-lld</code>, <code>maintain-rtm</code> and <code>plan-module-completion</code>. No other skill defines severity again. A project may override the examples and the numbers in its foundation document; it may not rename the four levels.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-severity-and-priority-are-different-things">1. Severity and priority are different things</a></li>
+<li><a href="#2-severity-levels">2. Severity levels</a></li>
+<li><a href="#3-rules-that-set-or-change-the-level">3. Rules that set or change the level</a></li>
+<li><a href="#4-release-gate-rules">4. Release gate rules</a></li>
+<li><a href="#5-the-defect-register">5. The defect register</a><ul>
+<li><a href="#51-columns">5.1 Columns</a></li>
+<li><a href="#52-status-flow">5.2 Status flow</a></li>
+</ul>
+</li>
+<li><a href="#6-rca-categories">6. RCA categories</a><ul>
+<li><a href="#6a-reopen-rca-categories">6a. Reopen RCA categories</a></li>
+</ul>
+</li>
+<li><a href="#7-recommended-fix-and-how-it-is-shown">7. Recommended fix and how it is shown</a></li>
+<li><a href="#8-developer-agreement">8. Developer agreement</a></li>
+<li><a href="#9-defect-release-and-defect-sprint">9. Defect release and defect sprint</a><ul>
+<li><a href="#9a-when-not-every-defect-of-a-sprint-is-fixed">9a. When not every defect of a sprint is fixed</a></li>
+</ul>
+</li>
+<li><a href="#10-how-other-skills-use-this-file">10. How other skills use this file</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-severity-and-priority-are-different-things">1. Severity and priority are different things</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Severity</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question it answers</td>
+<td>How bad is it?</td>
+<td>How soon do we fix it?</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>S1 Critical, S2 High, S3 Medium, S4 Low</td>
+<td>P0, P1, P2 (the labels already used in task files)</td>
+</tr>
+<tr>
+<td>Who sets it</td>
+<td>The tester proposes; the owner confirms</td>
+<td>The owner</td>
+</tr>
+<tr>
+<td>Changes when</td>
+<td>The facts of the defect change</td>
+<td>The plan changes</td>
+</tr>
+</tbody>
+</table>
+<p>A defect always has both. Severity drives the release gate (section 4). Priority orders the work inside a sprint.</p>
+<h2 id="2-severity-levels">2. Severity levels</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Name</th>
+<th>Meaning</th>
+<th>Examples (generic)</th>
+<th>Effect on release</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S1</strong></td>
+<td>Critical</td>
+<td>The system or a core process is unusable, or data or security is at risk, and there is no workaround</td>
+<td>A core approval or business flow cannot finish. A user without the right role can perform a restricted action. Data is lost or corrupted. A confirmed injection or broken access control. A crash at sign-in</td>
+<td><strong>Blocks</strong> sprint close, release gate, UAT and go-live</td>
+</tr>
+<tr>
+<td><strong>S2</strong></td>
+<td>High</td>
+<td>A main function is broken or wrong but a workaround exists, or a security weakness is real but hard to exploit</td>
+<td>A wrong amount or status is shown. A timer or SLA is calculated wrongly. A required role screen is missing. A weak session setting. A performance miss of more than 2× the threshold</td>
+<td><strong>Blocks</strong> a release gate and go-live. Fixed in the same release, or the owner records a decision</td>
+</tr>
+<tr>
+<td><strong>S3</strong></td>
+<td>Medium</td>
+<td>A function works with a limited effect, or a rare case fails</td>
+<td>A wrong validation message. A wrong sort order. A report column is misplaced. A performance miss of up to 2× the threshold. A visible difference from the high-fidelity (HF) screen</td>
+<td>Does not block. Fixed within the sprints the owner agrees</td>
+</tr>
+<tr>
+<td><strong>S4</strong></td>
+<td>Low</td>
+<td>Cosmetic or minor, no effect on the work</td>
+<td>A typo. A small spacing difference. A help-text issue</td>
+<td>Does not block. Fixed when convenient</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-rules-that-set-or-change-the-level">3. Rules that set or change the level</h2>
+<ol>
+<li><strong>Security floor.</strong> A confirmed issue in the OWASP classes A01 (broken access control), A02 (cryptographic failures), A03 (injection), A07 (identification and authentication failures) is at least <strong>S2</strong>. It is <strong>S1</strong> when it can be used without signing in, or when it exposes data of other users.</li>
+<li><strong>Performance rule.</strong> Thresholds come from the project's NFR section, not from this file. A miss up to 2× is <strong>S3</strong>; more than 2× is <strong>S2</strong>; a breach of the availability target is <strong>S1</strong>. Results from an environment smaller than production are marked "indicative", and the level is proposed, not final.</li>
+<li><strong>HF difference.</strong> A difference from the HF page is <strong>S3</strong> by default and <strong>S4</strong> when cosmetic. A difference the owner has accepted (<code>check-hf-fidelity</code>) is not a defect.</li>
+<li><strong>Workaround.</strong> If the user can finish the task another way, the level drops by one. A security defect never drops below S2 because of a workaround.</li>
+<li><strong>Data rule.</strong> Anything that can lose, change or leak business data without the user's intent is at least S2.</li>
+<li><strong>Tester proposes, owner confirms.</strong> Until confirmed, the level is shown in blue as "Suggested".</li>
+<li><strong>No downgrading to pass a gate.</strong> A level is changed only when a fact changes, with a reason and a date in the history.</li>
+</ol>
+<h2 id="4-release-gate-rules">4. Release gate rules</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sprint close</td>
+<td>0 open S1 and 0 open S2</td>
+</tr>
+<tr>
+<td>Release gate and UAT entry</td>
+<td>0 open S1 and S2. Open S3 each has a plan (a sprint or a date). S4 allowed</td>
+</tr>
+<tr>
+<td>Module completion testing</td>
+<td>Same as release gate, plus 0 open S3 raised by a security or workflow test</td>
+</tr>
+<tr>
+<td>Go-live</td>
+<td>0 open S1 and S2. Every open S3 is listed and accepted by the owner</td>
+</tr>
+</tbody>
+</table>
+<p>The counts allowed for S3 and S4 are set by the project; this file does not fix them. A gate that fails is reported by <code>run-tests</code> as <strong>NO-GO</strong> with the list of defects that caused it.</p>
+<h2 id="5-the-defect-register">5. The defect register</h2>
+<p>One register per project: <code>docs/defects/DEFECT-REGISTER.md</code>, with <code>DEFECT-REGISTER.csv</code> (for Excel; one flat row per defect, <strong>the source of truth for the columns</strong>), <code>REOPEN-LOG.csv</code> (one row per reopen) and <code>.html</code> (left menu, built with the skill renderer). A defect lives longer than a test run, so it is never kept inside a run folder; the run folder only links to it. The register is a living file: copy the old version to <code>docs/defects/archive/</code> before an edit. A row is never deleted; a wrong row is set to Rejected with a reason.</p>
+<p>The <code>.md</code> shows a summary table plus one card per defect (RCA, fix and reopen history in plain words). The <code>.csv</code> holds every column below.</p>
+<h3 id="51-columns">5.1 Columns</h3>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Column</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td><strong>ID</strong></td>
+<td><code>DEF-&lt;MODULE&gt;-nnn</code>, permanent</td>
+</tr>
+<tr>
+<td></td>
+<td>Title</td>
+<td>One line, what is wrong</td>
+</tr>
+<tr>
+<td><strong>Where found</strong></td>
+<td><strong>Found in release</strong></td>
+<td><code>R&lt;n&gt;</code></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Found in sprint</strong></td>
+<td><code>S&lt;nn&gt;</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Found on</td>
+<td>Date, build or commit, environment, run folder</td>
+</tr>
+<tr>
+<td>Trace</td>
+<td>Test case, story, sub-task, FRD ID, workflow step</td>
+<td>Taken from the failed test; the RTM shows the same</td>
+</tr>
+<tr>
+<td>Rating</td>
+<td><strong>Severity</strong></td>
+<td>S1 to S4 (blue until confirmed)</td>
+</tr>
+<tr>
+<td></td>
+<td>Priority</td>
+<td>P0 to P2</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Steps, expected, actual, evidence path</td>
+<td>Screenshots and traces from the run folder</td>
+</tr>
+<tr>
+<td><strong>Cause</strong></td>
+<td><strong>RCA: category</strong></td>
+<td>One of the categories in section 6</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>RCA: why it happened</strong></td>
+<td>Two or three plain sentences: the cause, not the symptom</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Escaped from</strong></td>
+<td>The step that should have caught it: requirement, story, LLD, sub-task, code review, unit test, regression</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Prevention</strong></td>
+<td>What changes so it does not come back (a rule, a test, a check)</td>
+</tr>
+<tr>
+<td><strong>Fix</strong></td>
+<td><strong>Recommended fix</strong></td>
+<td>A short text plus a link to the detail (section 7)</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Fix detail link</strong></td>
+<td>The LLD section, pseudo-code file or sub-task where the fix is shown</td>
+</tr>
+<tr>
+<td></td>
+<td>Impact</td>
+<td>Other stories, contracts, screens or modules that the fix touches</td>
+</tr>
+<tr>
+<td><strong>Agreement</strong></td>
+<td><strong>Developer decision</strong></td>
+<td><code>Pending</code>, <code>Agreed</code> or <code>Disagreed</code> (section 8)</td>
+</tr>
+<tr>
+<td></td>
+<td>Decision by, date, note</td>
+<td>Who agreed, when; a reason if Disagreed</td>
+</tr>
+<tr>
+<td><strong>Plan</strong></td>
+<td><strong>Fix release</strong></td>
+<td><code>R&lt;n&gt;</code> planned for the fix</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Fix sprint</strong></td>
+<td><code>S&lt;nn&gt;</code> planned for the fix</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Carry-over count</strong></td>
+<td>How many times the fix was moved to a later sprint because it was not finished (section 9a)</td>
+</tr>
+<tr>
+<td><strong>Fix review</strong></td>
+<td><strong>Fix proposed in</strong></td>
+<td>LLD file and version (and the pseudo-code files) that carry the yellow fix mark</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Review decision</strong></td>
+<td><code>Pending</code>, <code>Accepted</code> or <code>Changes needed</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Reviewed by, date, note</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Merge</strong></td>
+<td><strong>Merged to main</strong></td>
+<td>Commit id of the merge, and the date</td>
+</tr>
+<tr>
+<td></td>
+<td>Retest result</td>
+<td>Failing test now passing, closing regression result, folder of the run</td>
+</tr>
+<tr>
+<td><strong>Reopen</strong></td>
+<td><strong>Reopen count</strong></td>
+<td>0 at first; plus 1 each time a fixed defect fails again</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Last reopened on</strong></td>
+<td>Date</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Reopen RCA</strong></td>
+<td>Why the earlier fix was not correct (section 6a); the full history is in <code>REOPEN-LOG.csv</code></td>
+</tr>
+<tr>
+<td>Life</td>
+<td><strong>Status</strong></td>
+<td>See the flow below</td>
+</tr>
+<tr>
+<td></td>
+<td>Owner, closed date</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-status-flow">5.2 Status flow</h3>
+<p><code>Open</code> (tester logs it with evidence) → <code>Analysed</code> (RCA and recommended fix written) → <code>Agreed</code> (developer decision is Agreed) → <code>Planned</code> (given a fix release and sprint) → <code>Fix proposed</code> (the fix is written in the LLD and pseudo-code, marked yellow, not yet in main) → <code>Fix accepted</code> (review decision Accepted) → <code>Merged</code> (merged into main by the merge step, section 9) → <code>Verified</code> (the failing test passes and the regression is green) → <code>Closed</code>.</p>
+<p>Side exits:
+- <code>Reopened</code>: a <code>Merged</code>, <code>Verified</code> or <code>Closed</code> defect fails again, or the retest does not pass. It goes back to <code>Analysed</code>, with the reopen count raised and a <strong>Reopen RCA</strong> written (section 6a). A reopen is never hidden by editing the old RCA.
+- <code>Deferred</code>: owner's decision, with a reason and a date; S1 and S2 cannot be deferred past a gate.
+- <code>Rejected</code>: not a defect; the reason is recorded, for example a test error or an accepted difference.</p>
+<h2 id="6-rca-categories">6. RCA categories</h2>
+<p>Every defect gets exactly one main category and may name a second. The category lets the project see where defects come from.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requirement</td>
+<td>The need was missing, unclear or changed</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>The story, contract or LLD was wrong or incomplete</td>
+</tr>
+<tr>
+<td>Coding</td>
+<td>The code did not do what the design said</td>
+</tr>
+<tr>
+<td>Test gap</td>
+<td>A test was missing or too weak to catch it</td>
+</tr>
+<tr>
+<td>Data or configuration</td>
+<td>Wrong seed data, setting or environment value</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>A hand-over between modules or with an outside system failed</td>
+</tr>
+<tr>
+<td>Security control</td>
+<td>A control from the secure coding baseline was missing or wrong</td>
+</tr>
+<tr>
+<td>Performance or sizing</td>
+<td>The design or the environment cannot meet the NFR</td>
+</tr>
+<tr>
+<td>UX or HF</td>
+<td>The screen differs from the HF page</td>
+</tr>
+<tr>
+<td>Third party</td>
+<td>A library or service behaved differently from its documentation</td>
+</tr>
+</tbody>
+</table>
+<p>At each release gate, <code>run-tests</code> prints a count by category and by "escaped from", so the team can see which step lets the most defects through.</p>
+<h3 id="6a-reopen-rca-categories">6a. Reopen RCA categories</h3>
+<p>A reopen needs its own RCA: <strong>why was the earlier fix not correct?</strong> One row in <code>REOPEN-LOG.csv</code> per reopen: defect ID, reopen number, date, release and sprint where it failed again, the test that failed, what was fixed earlier (commit), what is still wrong, the reopen category below, the reason in plain words, the new recommended fix, and who decided.</p>
+<table>
+<thead>
+<tr>
+<th>Reopen category</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong root cause</td>
+<td>The first RCA named a symptom, not the cause</td>
+</tr>
+<tr>
+<td>Incomplete fix</td>
+<td>The cause was right but the fix covered only part (one screen, one role, one path)</td>
+</tr>
+<tr>
+<td>Fix introduced a new fault</td>
+<td>The fix broke something else (a regression)</td>
+</tr>
+<tr>
+<td>Wrong recommendation</td>
+<td>The recommended fix was agreed but could not work</td>
+</tr>
+<tr>
+<td>Fix not as agreed</td>
+<td>The code differs from the accepted fix in the LLD</td>
+</tr>
+<tr>
+<td>Retest gap</td>
+<td>The retest did not exercise the failing path; the defect was marked Verified too early</td>
+</tr>
+<tr>
+<td>Environment or data</td>
+<td>It passes in one environment or dataset and fails in another</td>
+</tr>
+<tr>
+<td>Requirement changed</td>
+<td>The need changed after the fix (check whether it is now a Change Request)</td>
+</tr>
+</tbody>
+</table>
+<p>A defect reopened twice or more is shown at the top of the gate report, and the owner reviews the RCA before another fix is planned.</p>
+<h2 id="7-recommended-fix-and-how-it-is-shown">7. Recommended fix and how it is shown</h2>
+<p>The recommended fix is written so that the developer sees <strong>exactly where</strong> to change, before touching code.</p>
+<ol>
+<li><strong>Short text in the register.</strong> What to change and why, in two or three sentences.</li>
+<li><strong>A fix detail link</strong> to the place that holds the detail. Use, in this order: (a) the LLD section and the pseudo-code file of the story, (b) the sub-task card, (c) a small separate fix note <code>docs/defects/fixes/DEF-&lt;MODULE&gt;-nnn.md</code> when the fix needs more than the LLD shows.</li>
+<li><strong>Highlighting.</strong> <strong>[S]</strong> In the LLD copy that carries the fix, the changed parts are marked with a <strong>yellow background</strong>: in Markdown use <code>&lt;mark class="fix"&gt;text&lt;/mark&gt;</code>; the HTML shows it with a strong yellow background (<code>mark.fix</code> style in <code>create-epic-lld/scripts/render_md.py</code>). A change in a table cell marks the cell text. In a pseudo-code file the changed steps carry the tag <code>@fix DEF-&lt;MODULE&gt;-nnn</code> on the method, so a search finds every fix. The mark is removed in the next LLD version, after the defect is Closed.</li>
+<li><strong>A fix to the LLD is a new LLD version.</strong> The current LLD rules hold: the old version moves to <code>archive/</code>, <code>@lld-synced</code> is updated and <code>check_pseudo.py</code> must pass. The fix mark belongs only to the new version.</li>
+<li><strong>Impact line.</strong> If the fix changes a contract, a data entity or a screen, the register says so, and the owner of that contract is told (the existing contract rule).</li>
+</ol>
+<h2 id="8-developer-agreement">8. Developer agreement</h2>
+<ul>
+<li>The developer reads the RCA and the recommended fix and sets <strong>Developer decision</strong>: <code>Agreed</code> means "I will fix it as recommended".</li>
+<li><code>Disagreed</code> needs a note with another cause or another fix. The owner decides. If the owner accepts the other fix, the recommended fix is rewritten and the decision is asked again.</li>
+<li>A defect moves to <code>Planned</code> only after <code>Agreed</code>.</li>
+<li>If the code differs from the recommended fix at the time of the fix, the LLD and the register are updated first, as for any LLD change.</li>
+</ul>
+<h2 id="9-defect-release-and-defect-sprint">9. Defect release and defect sprint</h2>
+<ul>
+<li><strong>Collect.</strong> After a test run or a release gate, all defects that are <code>Agreed</code> and not yet planned are grouped. S1 and S2 go first.</li>
+<li><strong>Plan.</strong> A <strong>defect release</strong> is planned as one or more sprints through the normal <code>/prd</code> step: the sprint's <code>TASKS.md</code> has one task per defect (or per small group of related defects), each task naming the defect ID, the sub-task, the failing test and the recommended fix. The register records the <strong>fix release and fix sprint</strong>.</li>
+<li><strong>Propose the fix first (documents before code).</strong> The fix is first written in the LLD (new version) and the pseudo-code with the yellow fix mark and the <code>@fix</code> tag. The code on main is not touched yet. Status <code>Fix proposed</code>.</li>
+<li><strong>Review.</strong> The reviewer checks the LLD and pseudo-code fix against the RCA and the impact line. <code>Accepted</code> moves the defect to <code>Fix accepted</code>; <code>Changes needed</code> goes back with a note.</li>
+<li><strong>Merge.</strong> A separate step, the <strong>merge of accepted fixes</strong> (a command or skill, named <code>merge-accepted-fixes</code> in section 10; not yet written), takes only <code>Fix accepted</code> defects: it applies the accepted LLD and pseudo-code to the main line, elaborates the code from the accepted pseudo-code, runs the failing test first and then the regression, runs the security scan, removes the yellow marks, records the commit in the register and sets <code>Merged</code>. If a test fails it stops, changes nothing on main, and the defect stays <code>Fix accepted</code> with the failure noted.</li>
+<li><strong>Verify.</strong> <code>Verified</code> only when the failing test passes and the closing regression is green with none lost. A failure sets <code>Reopened</code> and a reopen RCA is written (section 6a).</li>
+<li><strong>Sprint rules.</strong> The defect sprint follows <code>/dev</code> rules (tests first: the failing test is the first test; regression baseline and closing; security scan).</li>
+<li><strong>Capacity.</strong> The share of a sprint used for defects is set at sprint planning; this file does not fix it. <strong>[S]</strong> S1 defects interrupt the current sprint and are fixed at once.</li>
+<li><strong>Link to the estimate.</strong> In a fixed-bid project, defects found against the agreed scope are fixed within the fixed-bid buffer; a new or changed need is a Change Request, not a defect. The RCA category <strong>Requirement</strong> is how the two are told apart.</li>
+</ul>
+<h3 id="9a-when-not-every-defect-of-a-sprint-is-fixed">9a. When not every defect of a sprint is fixed</h3>
+<p>Defects are merged <strong>one by one</strong>, not as a block, so a defect that is not ready never holds back the others.</p>
+<ol>
+<li><strong>The owner's go is given on a merge list</strong>, not on the sprint: the list names the <code>Fix accepted</code> defects that are to be merged now. Anything not on the list is untouched.</li>
+<li><strong>Each defect has its own fix copy</strong> of the LLD and pseudo-code (kept under <code>docs/defects/fixes/DEF-&lt;MODULE&gt;-nnn/</code>), so an unfinished or unaccepted fix cannot enter main by accident.</li>
+<li><strong>Independent defects</strong> are merged one after another, each on its own branch and its own commit. If one fails, only that one is held; the others still merge.</li>
+<li><strong>Linked defects</strong> (they change the same LLD file, class, contract or screen) are declared as a group in the merge list. They are merged in the stated order; the later fix is re-checked against the earlier one, and if the overlap changes its meaning it goes back to review. If one of a group fails, the whole group is held and main is left as it was.</li>
+<li><strong>Defects not fixed by the end of the sprint</strong> (status Planned, Fix proposed, Changes needed, or Fix accepted but not merged) <strong>carry over</strong>: the status does not change, the owner sets a new fix release and sprint, and the carry-over count is raised by one with a note on the card. A defect carried over twice is shown at the top of the gate report.</li>
+<li><strong>S1 and S2 cannot be carried past a gate.</strong> The gate report says NO-GO and lists them; the owner extends the sprint, adds a defect sprint, or records a decision.</li>
+<li><strong>The gate counts open defects, not merged ones.</strong> A merged defect still counts as open until it is <code>Verified</code> by the closing regression.</li>
+<li><strong>A held defect never blocks a release of other work</strong>, unless it is S1 or S2 (rule 6).</li>
+</ol>
+<h2 id="10-how-other-skills-use-this-file">10. How other skills use this file</h2>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run-tests</code></td>
+<td>Logs a defect for each failure, proposes the severity from this file, applies the gate rules and prints GO or NO-GO</td>
+</tr>
+<tr>
+<td><code>dev-from-lld</code></td>
+<td>Reads the defect tasks of a defect sprint; closes a defect only when Verified</td>
+</tr>
+<tr>
+<td><code>merge-accepted-fixes</code> (planned)</td>
+<td>Merges only <code>Fix accepted</code> defects into main, tests them, updates the register</td>
+</tr>
+<tr>
+<td><code>maintain-rtm</code></td>
+<td>Shows open defects by severity per story; a story with an open S1 or S2 is not Done</td>
+</tr>
+<tr>
+<td><code>plan-module-completion</code></td>
+<td>Uses section 4 for the module completion testing release and regression releases</td>
+</tr>
+<tr>
+<td><code>create-test-cases-*</code></td>
+<td>A test case names the severity it would carry if it fails, as a hint to the tester</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-open-points">11. Open points</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer (blue until confirmed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>How many open S3 are allowed at go-live</td>
+<td>The project sets the number in its foundation document</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Share of a defect sprint for defects</td>
+<td>Set at sprint planning</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Time limit to fix by severity (for example S1 within 2 days)</td>
+<td>The project sets it in its plan; not fixed here</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>27 Nov 2026</td>
+<td>First version. Four severity levels and gate rules accepted by Saurabh; register columns include RCA, recommended fix, developer decision and defect sprint</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>27 Nov 2026</td>
+<td>Release and sprint numbers (found and fix); reopen count, reopen RCA and <code>REOPEN-LOG.csv</code>; fix review and merge columns; statuses Fix proposed, Fix accepted, Merged, Reopened; merge of accepted fixes added to section 9</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

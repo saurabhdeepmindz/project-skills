@@ -1,0 +1,28 @@
+{
+  "layers": [
+    ["common"],
+    ["database", "cache", "queues", "audit", "observability", "ml_runtime"],
+    [],
+    ["core"]
+  ],
+  "suffixes": {
+    "routers": "_router.py",
+    "schemas": "_schema.py",
+    "dependencies": "_dependency.py",
+    "middleware": "_middleware.py",
+    "presenters": "_presenter.py",
+    "errors": "_exception.py",
+    "services": "_service.py",
+    "ports": "_port.py",
+    "policies": "_policy.py",
+    "models": "_model.py",
+    "tasks": "_task.py",
+    "commands": "_command.py"
+  },
+  "inferenceLib": "ml_runtime",
+  "inferenceImports": ["onnxruntime", "cv2"],
+  "databaseLib": "database",
+  "dbImports": ["sqlalchemy", "asyncpg", "psycopg", "psycopg2", "pgvector"],
+  "ignoreFiles": [".gitignore", "../.gitignore"],
+  "g4": ["__pycache__", ".pytest_cache", ".venv", ".env", ".mypy_cache", ".ruff_cache", "node_modules"]
+}

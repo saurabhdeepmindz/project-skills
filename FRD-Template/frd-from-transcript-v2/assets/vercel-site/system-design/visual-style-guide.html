@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABC FaceDetectAPI Admin Console: Visual Style Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Display:wght@600;700&display=swap">
+<style>
+:root{--bg:#F5F5F5;--sf:#fff;--tx:#171717;--mu:#404040;--br:#00646B;--bd:#D9D9D9;--hv:#EDF7F8;--fc:#005257;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A1B;--sf:#16282A;--tx:#EDEDED;--mu:#B8C4C4;--br:#70CDD2;--bd:#2F4547;--hv:#1D3436;--fc:#F2B705;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A1B;--sf:#16282A;--tx:#EDEDED;--mu:#B8C4C4;--br:#70CDD2;--bd:#2F4547;--hv:#1D3436;--fc:#F2B705;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.5 "Noto Sans",system-ui,sans-serif}
+.w{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+a{color:var(--br)}
+:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
+.hero{background:#00646B;color:#fff;padding:48px 0 0}
+.hero :focus-visible{outline-color:#F2B705}
+.hero h1{font:600 clamp(32px,5vw,52px)/1.15 "Noto Sans Display","Noto Sans",sans-serif;margin:0 0 12px;max-width:18ch}
+.hero p{margin:0 0 24px;max-width:60ch;font-size:18px;line-height:1.5}
+.hero nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding-bottom:28px}
+.hero nav a{color:#fff;font-weight:500}
+.stripes{display:grid;grid-template-rows:repeat(3,28px)}
+.stripes div{display:grid;grid-template-columns:repeat(11,1fr)}
+section{padding:56px 0 0}
+h2{font:600 32px/36px "Noto Sans",sans-serif;margin:0 0 8px}
+h3{font:600 20px/24px "Noto Sans",sans-serif;margin:32px 0 12px}
+.lead{color:var(--mu);max-width:70ch;margin:0 0 24px}
+.ramp{margin:0 0 24px}
+.ramp h3{margin:0 0 8px;font-size:16px;line-height:20px}
+.sw{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-radius:8px;overflow:hidden;border:1px solid var(--bd)}
+.sw button{font:500 12px/16px "Noto Sans",sans-serif;border:0;padding:44px 6px 8px;text-align:left;cursor:pointer;min-width:0}
+.sw b{display:block;font-weight:700}
+.sw .k{outline-offset:-4px}
+.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:16px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.row:last-child{border:0}
+.dot{width:24px;height:24px;border-radius:4px;border:1px solid #7377;flex:none}
+code{font:500 13px "Noto Sans",monospace;background:var(--hv);padding:1px 6px;border-radius:4px}
+.cp{display:flex;gap:12px;align-items:center;padding:16px;border-radius:8px;border:1px solid var(--bd)}
+.cp strong{font:600 28px/32px "Noto Sans",sans-serif}
+.cp small{display:block;font-size:12px;line-height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:999px;font:600 12px/16px "Noto Sans",sans-serif;border:1px solid}
+.ty{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow-x:auto}
+.ty>div{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd);min-width:520px}
+.ty>div:last-child{border:0}
+.ty small{color:var(--mu);font-size:12px;line-height:16px}
+.sp{display:flex;align-items:center;gap:12px;font-size:13px;padding:3px 0}
+.sp i{display:block;height:16px;background:#00646B;border-radius:2px}
+.sp span{width:90px;color:var(--mu)}
+.grid12{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-bottom:12px}
+.grid12 div{background:#D5EFF0;color:#003F42;text-align:center;font-weight:600;padding:12px 0;border-radius:4px;grid-column:span var(--s,1)}
+@media(max-width:600px){.grid12{gap:6px}.sw button{padding-top:32px;font-size:11px}.ty>div{grid-template-columns:1fr}}
+.btn{font:600 16px/20px "Noto Sans",sans-serif;height:40px;padding:0 24px;border-radius:8px;border:2px solid;cursor:pointer}
+.b1{background:#00646B;border-color:#00646B;color:#fff}
+.b2{background:var(--sf);border-color:#00646B;color:var(--br)}
+.b3{background:#B3251E;border-color:#B3251E;color:#fff}
+.b4{background:#E5E5E5;border-color:#E5E5E5;color:#6b6b6b;cursor:not-allowed}
+.fld{display:block;margin-bottom:16px}
+.fld span{display:block;font:500 16px/20px "Noto Sans",sans-serif;margin-bottom:8px}
+.fld input{width:100%;height:40px;border:1px solid #737373;border-radius:4px;padding:0 12px;font:400 16px "Noto Sans",sans-serif;background:#fff;color:#171717}
+.fld input.e{border:2px solid #DB372D}
+.fld small{display:block;margin-top:4px;font-size:14px;line-height:20px;color:var(--mu)}
+.fld small.e{color:#8A1A16;background:#FFECEE;padding:4px 8px;border-radius:4px}
+footer{margin-top:64px;background:#002C2E;color:#fff;padding:32px 0}
+footer :focus-visible{outline-color:#F2B705}
+.mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F2B705;color:#171717;font:700 12px/1 "Noto Sans",sans-serif;vertical-align:middle;margin:0 6px;flex:none}
+.scr{overflow-x:auto;border:1px solid var(--bd);border-radius:8px}
+.mock{min-width:940px;background:#F5F5F5;color:#171717;font:400 16px/24px "Noto Sans",sans-serif}
+.mh{display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 24px;background:#fff;border-bottom:1px solid #E5E5E5}
+.mb{display:grid;grid-template-columns:220px 1fr}
+.ms{background:#fff;border-right:1px solid #E5E5E5;padding:16px 0}
+.ms span{display:block;padding:10px 20px;font:500 16px/20px "Noto Sans",sans-serif;color:#404040}
+.ms span.on{background:#D5EFF0;color:#00646B;border-left:4px solid #00646B;padding-left:16px}
+.mm{padding:24px}
+.mt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mt h1{font:600 40px/44px "Noto Sans",sans-serif;color:#00646B;margin:0}
+.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:24px 0}
+.kc{background:#fff;border:1px solid #E5E5E5;border-radius:8px;padding:24px}
+.kc small{display:block;font:400 14px/20px "Noto Sans",sans-serif;color:#404040}
+.kc b{display:block;font:600 36px/44px "Noto Sans Display","Noto Sans",sans-serif;color:#00646B}
+.tc{background:#fff;border:1px solid #E5E5E5;border-radius:8px;padding:24px}
+.tc h4{font:600 24px/28px "Noto Sans",sans-serif;margin:0 0 16px}
+.tc table{width:100%;border-collapse:collapse}
+.tc th{font:600 14px/16px "Noto Sans",sans-serif;text-align:left;background:#F5F5F5;padding:12px 16px;border-bottom:1px solid #D9D9D9}
+.tc td{padding:12px 16px;border-bottom:1px solid #E5E5E5;font:400 16px/24px "Noto Sans",sans-serif}
+.tc a{color:#00646B;text-decoration:underline}
+.mf{background:#002C2E;color:#fff;padding:16px 24px;font:400 14px/20px "Noto Sans",sans-serif}
+.lg>div{display:grid;grid-template-columns:36px 1.1fr 1.5fr 1.3fr;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bd);font-size:14px;line-height:20px;align-items:start}
+.lg>div:first-child{font-weight:700;background:var(--hv)}
+.dt{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #7377;vertical-align:-2px;margin-right:6px}
+@media(max-width:700px){.lg>div{grid-template-columns:36px 1fr}.lg>div>:nth-child(n+3){grid-column:2}}
+.ph{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;margin:8px 0 24px}
+.ph .pw{overflow-x:auto;max-width:100%}
+.pf{width:395px;height:740px;border:10px solid #171717;border-radius:36px;background:#F5F5F5;overflow:hidden;position:relative;color:#171717;font:400 16px/24px "Noto Sans",sans-serif;flex:none}
+.pf .mk{margin:0 6px 0 0}
+.ph-h{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 4px;background:#fff;border-bottom:1px solid #E5E5E5}
+.ib{width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:#00646B}
+.pb{padding:16px}
+.pf h1{font:600 32px/36px "Noto Sans",sans-serif;color:#00646B;margin:0 0 8px}
+.sn{display:flex;gap:12px;overflow-x:auto;margin:16px -16px;padding:0 16px}
+.sn .kc{min-width:170px;padding:16px}
+.rc{background:#fff;border:1px solid #E5E5E5;border-radius:8px;padding:16px;margin-bottom:12px}
+.rc a{color:#00646B;text-decoration:underline;font-weight:500}
+.ab{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #D9D9D9;box-shadow:0 -4px 12px rgba(23,23,23,.12);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px}
+.ab .btn{height:48px;padding:0 12px;flex:1}
+.tl{margin:0;padding:0;list-style:none}
+.tl li{display:flex;gap:12px;padding-bottom:16px}
+.tl i{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 13px/1 sans-serif;font-style:normal;margin-top:0}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="w">
+  <p style="font-weight:600;margin-bottom:8px">ABC</p>
+  <h1>FaceDetectAPI Admin Console: visual style guide</h1>
+  <p>Colours taken from ABC’s home page and logo, set on the UX4G Design System 3.0 structure. Select any swatch to copy its hex value.</p>
+  <nav aria-label="Sections"><a href="#example">Example screen</a><a href="#colour">Colour</a><a href="#tokens">Text and backgrounds</a><a href="#status">Status</a><a href="#type">Typography</a><a href="#space">Spacing</a><a href="#layout">Layout</a><a href="#parts">Components</a><a href="#access">Accessibility</a><a href="#refs">References</a></nav>
+ </div>
+ <div class="stripes" id="stripes" aria-hidden="true"></div>
+</header>
+<main class="w">
+<section id="example">
+ <h2>See it on a real screen</h2>
+ <p class="lead">This is how the approval system’s home screen will look. The gold numbered dots on the screen match the rows in the list underneath, which say which colour and text size is used there. The screen scrolls sideways on a phone so the sizes stay true.</p>
+ <div class="scr"><div class="mock" aria-label="Example home screen of the approval system">
+  <div class="mh"><span style="font:700 20px/24px 'Noto Sans',sans-serif;color:#00646B"><i class="mk">1</i>ABC</span><span style="font:400 14px/20px 'Noto Sans',sans-serif;color:#404040">English | हिंदी &nbsp;&nbsp; R. Sharma</span></div>
+  <div class="mb">
+   <div class="ms"><span class="on"><i class="mk" style="margin-left:0">2</i>Dashboard</span><span>My requests</span><span>Pending with me</span><span>Reports</span></div>
+   <div class="mm">
+    <div class="mt"><h1><i class="mk" style="margin-left:0">3</i>Dashboard</h1><button class="btn b1"><i class="mk" style="margin-left:0">4</i>New request</button></div>
+    <div style="font:400 18px/24px 'Noto Sans',sans-serif;color:#404040"><i class="mk" style="margin-left:0">5</i>You have 5 requests waiting for your decision.</div>
+    <div class="k4"><div class="kc"><small>Pending with me</small><b><i class="mk" style="margin-left:0">6</i>5</b></div><div class="kc"><small>Waiting on others</small><b>12</b></div><div class="kc"><small>Approved this month</small><b>38</b></div><div class="kc"><small>Overdue</small><b>2</b></div></div>
+    <div class="tc"><h4><i class="mk" style="margin-left:0">7</i>Pending with me</h4>
+     <table><thead><tr><th><i class="mk" style="margin-left:0">8</i>Request</th><th>Title</th><th style="text-align:right">Amount</th><th><i class="mk" style="margin-left:0">9</i>Status</th></tr></thead>
+     <tbody><tr><td><a href="#example">TEN-2026-0412</a></td><td>Tenant onboarding</td><td style="text-align:right">₹12,50,000</td><td><span class="chip" style="background:#FFE7BF;color:#AD4E00;border-color:#FA8C16"><span aria-hidden="true">◔</span>Pending activation</span></td></tr>
+     <tr><td><a href="#example">TEN-2026-0409</a></td><td>Laptop purchase</td><td style="text-align:right">₹84,000</td><td><span class="chip" style="background:#D4EDF2;color:#0A5161;border-color:#1897B4"><span aria-hidden="true">⌕</span>In review</span></td></tr>
+     <tr><td><a href="#example">TEN-2026-0401</a></td><td>Travel advance</td><td style="text-align:right">₹26,500</td><td><span class="chip" style="background:#FFF0C7;color:#574000;border-color:#BE8C04"><span aria-hidden="true">↩</span>Returned for clarification</span></td></tr></tbody></table></div>
+   </div>
+  </div>
+  <div class="mf"><i class="mk" style="margin-left:0">10</i>Contact | Accessibility statement | Privacy policy</div>
+ </div></div>
+ <h3>What each number means</h3>
+ <div class="card lg" style="padding:0">
+  <div><span>#</span><span>What you see</span><span>Colour used</span><span>Text size used</span></div>
+  <div><span>1</span><span>Top bar and company name</span><span><i class="dt" style="background:#fff"></i>White bar #FFFFFF, <i class="dt" style="background:#00646B"></i>teal name #00646B</span><span>20 px bold (Heading/S)</span></div>
+  <div><span>2</span><span>Menu item you are on</span><span><i class="dt" style="background:#D5EFF0"></i>Light teal #D5EFF0 with teal #00646B text and bar</span><span>16 px medium (Label/XL)</span></div>
+  <div><span>3</span><span>Page title</span><span><i class="dt" style="background:#00646B"></i>Teal #00646B on page grey <i class="dt" style="background:#F5F5F5"></i>#F5F5F5</span><span>40 px semibold (Heading/XXL)</span></div>
+  <div><span>4</span><span>Main button, one per screen</span><span><i class="dt" style="background:#00646B"></i>Teal #00646B with white text</span><span>16 px semibold (Label/XL strong)</span></div>
+  <div><span>5</span><span>Plain-language summary</span><span><i class="dt" style="background:#404040"></i>Dark grey text #404040</span><span>18 px regular (Body/L)</span></div>
+  <div><span>6</span><span>Big number on a summary card</span><span><i class="dt" style="background:#00646B"></i>Teal #00646B on a white card</span><span>36 px semibold, Noto Sans Display (Display/XS); card label 14 px (Body/S)</span></div>
+  <div><span>7</span><span>Table heading</span><span><i class="dt" style="background:#171717"></i>Near-black #171717 on white</span><span>24 px semibold (Heading/M)</span></div>
+  <div><span>8</span><span>Column titles</span><span><i class="dt" style="background:#F5F5F5"></i>Light grey strip #F5F5F5, text #171717</span><span>14 px semibold (Heading/XXS); table text 16 px (Body/M)</span></div>
+  <div><span>9</span><span>Status tags</span><span><i class="dt" style="background:#FFE7BF"></i>Amber for pending, <i class="dt" style="background:#D4EDF2"></i>aqua for in review, <i class="dt" style="background:#FFF0C7"></i>gold for returned. Each has an icon and words</span><span>12 px semibold (Label/M)</span></div>
+  <div><span>10</span><span>Footer</span><span><i class="dt" style="background:#002C2E"></i>Darkest teal #002C2E with white text</span><span>14 px regular (Body/S)</span></div>
+ </div>
+ <p class="lead" style="margin-top:16px">Where the colours come from: teal from ABC’s banner, buttons and footer, grey from the page background, and gold from the product packaging. Each size above is a named style in the typography table further down.</p>
+ <h3>The same system on a phone</h3>
+ <p class="lead">Phones get one column, bigger tap areas and a few text sizes that step down. The look stays the same: same teal, same gold, same fonts. Below are the home screen and the request screen an approver will use most. Letters match the list underneath.</p>
+ <div class="ph">
+  <div class="pw"><div class="pf" aria-label="Example phone home screen">
+   <div class="ph-h"><span style="display:flex;align-items:center"><span class="ib"><i class="mk" style="margin:0 2px 0 0">a</i>☰</span><b style="font:700 20px/24px 'Noto Sans',sans-serif;color:#00646B">ABC</b></span><span class="ib" aria-hidden="true">🔔</span></div>
+   <div class="pb">
+    <h1><i class="mk">b</i>Dashboard</h1>
+    <button class="btn b1" style="width:100%;height:48px;margin:8px 0 16px"><i class="mk" style="margin:0 6px 0 0">c</i>New request</button>
+    <div class="sn"><div class="kc"><small><i class="mk">d</i>Pending with me</small><b>5</b></div><div class="kc"><small>Waiting on others</small><b>12</b></div><div class="kc"><small>Overdue</small><b>2</b></div></div>
+    <div class="rc"><div style="display:flex;justify-content:space-between;align-items:center"><a href="#example"><i class="mk" style="margin:0 6px 0 0">e</i>TEN-2026-0412</a><span class="chip" style="background:#FFE7BF;color:#AD4E00;border-color:#FA8C16"><span aria-hidden="true">◔</span>Pending activation</span></div><div>Tenant onboarding</div><div style="color:#404040;font-size:14px;line-height:20px">₹12,50,000 | 29-Oct-2026</div></div>
+    <div class="rc"><div style="display:flex;justify-content:space-between;align-items:center"><a href="#example">TEN-2026-0409</a><span class="chip" style="background:#D4EDF2;color:#0A5161;border-color:#1897B4"><span aria-hidden="true">⌕</span>In review</span></div><div>Laptop purchase</div><div style="color:#404040;font-size:14px;line-height:20px">₹84,000 | 28-Oct-2026</div></div>
+    <div class="rc"><div style="display:flex;justify-content:space-between;align-items:center"><a href="#example">TEN-2026-0401</a><span class="chip" style="background:#FFF0C7;color:#574000;border-color:#BE8C04"><span aria-hidden="true">↩</span>Returned</span></div><div>Travel advance</div></div>
+   </div>
+  </div></div>
+  <div class="pw"><div class="pf" aria-label="Example phone request screen">
+   <div class="ph-h"><span style="display:flex;align-items:center;font:500 16px/20px 'Noto Sans',sans-serif;color:#00646B"><span class="ib" style="width:auto;padding:0 8px"><i class="mk" style="margin:0 6px 0 0">f</i>← Back</span></span><span class="ib" aria-hidden="true">⋮</span></div>
+   <div class="pb" style="padding-bottom:100px">
+    <div style="font:600 24px/28px 'Noto Sans',sans-serif"><i class="mk">g</i>Tenant onboarding</div>
+    <div style="margin:8px 0 16px"><span class="chip" style="background:#FFE7BF;color:#AD4E00;border-color:#FA8C16"><span aria-hidden="true">◔</span>Pending activation</span> <span style="font-size:14px;color:#404040">TEN-2026-0412</span></div>
+    <div class="rc"><small style="display:block;font-size:14px;line-height:20px;color:#404040"><i class="mk">h</i>Amount</small><b style="font-weight:600">₹12,50,000</b><small style="display:block;font-size:14px;line-height:20px;color:#404040;margin-top:8px">Requested by</small>R. Sharma, Operations</div>
+    <ol class="tl"><li><i style="background:#128937;color:#fff">✓</i><span><i class="mk" style="margin:0 6px 0 0">i</i>Manager: approved</span></li><li><i style="border:3px solid #00646B;background:#fff;color:#00646B"></i><span><b>Finance: current</b><br><small style="font-size:14px;color:#404040">Due in 2 days</small></span></li><li><i style="border:2px solid #A1A1A1;background:#fff"></i><span style="color:#404040">Director: waiting</span></li></ol>
+   </div>
+   <div class="ab"><button class="btn b1"><i class="mk" style="margin:0 4px 0 0">j</i>Approve</button><button class="btn b3">Reject</button><button class="btn b2" style="flex:none;width:56px;padding:0" aria-label="More actions">⋯</button></div>
+  </div></div>
+ </div>
+ <div class="card lg" style="padding:0">
+  <div><span>#</span><span>What you see</span><span>Colour used</span><span>Text size and size of tap area</span></div>
+  <div><span>a</span><span>Top bar with menu button</span><span><i class="dt" style="background:#fff"></i>White #FFFFFF, <i class="dt" style="background:#00646B"></i>teal #00646B icons and name</span><span>56 px high bar. Menu button 44 × 44 px. The desktop side menu opens from here</span></div>
+  <div><span>b</span><span>Page title</span><span><i class="dt" style="background:#00646B"></i>Teal #00646B</span><span>32 px semibold (Heading/XL), down from 40 px on desktop</span></div>
+  <div><span>c</span><span>New request button</span><span><i class="dt" style="background:#00646B"></i>Teal #00646B, white text</span><span>Full width, 48 px tall, 16 px semibold</span></div>
+  <div><span>d</span><span>Summary cards</span><span><i class="dt" style="background:#fff"></i>White cards, <i class="dt" style="background:#00646B"></i>teal numbers</span><span>Number 36 px (Display/XS), label 14 px. Swipe sideways instead of four in a row</span></div>
+  <div><span>e</span><span>Request cards</span><span><i class="dt" style="background:#fff"></i>White card on grey #F5F5F5, teal ID link</span><span>ID 16 px medium, details 16 px and 14 px, status tag 12 px. The table becomes stacked cards</span></div>
+  <div><span>f</span><span>Back button</span><span><i class="dt" style="background:#00646B"></i>Teal #00646B</span><span>16 px medium, 44 px tap height</span></div>
+  <div><span>g</span><span>Request title</span><span><i class="dt" style="background:#171717"></i>Near-black #171717</span><span>24 px semibold (Heading/M)</span></div>
+  <div><span>h</span><span>Key facts card</span><span><i class="dt" style="background:#fff"></i>White card, grey labels #404040</span><span>Label 14 px, value 16 px</span></div>
+  <div><span>i</span><span>Approval steps</span><span><i class="dt" style="background:#128937"></i>Green done, <i class="dt" style="background:#00646B"></i>teal current, <i class="dt" style="background:#A1A1A1"></i>grey waiting</span><span>16 px. Every step also says its status in words</span></div>
+  <div><span>j</span><span>Action bar fixed at the bottom</span><span><i class="dt" style="background:#00646B"></i>Approve teal, <i class="dt" style="background:#B3251E"></i>Reject red #B3251E, More button outlined</span><span>Buttons 48 px tall, 16 px semibold. Always in reach of the thumb. Extra actions (return, delegate, escalate) sit under “More”</span></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Phone rules in short</h3><ul>
+  <li>One column, 16 px page margin, 12 to 24 px between cards.</li>
+  <li>Everything you tap is at least 44 × 44 px, with 8 px between taps.</li>
+  <li>Body text stays 16 px. Nothing is smaller than 12 px.</li>
+  <li>Large titles step down one size (40 to 32 px, 32 to 28 px). Body and button text do not change.</li>
+  <li>Tables turn into cards. Forms are one column. Dialogs fill the screen.</li>
+  <li>No actions that only appear on hover. Every action works by touch, keyboard and screen reader.</li>
+  <li>Works in portrait and landscape and at 320 px wide.</li>
+ </ul></div>
+</section>
+<section id="colour">
+ <h2>Colour system</h2>
+ <p class="lead">Teal leads, gold marks attention, aqua supports. Teal means “act”, gold means “look here”. Hex values were read from screenshots, so confirm them against ABC’s master artwork.</p>
+ <div id="ramps"></div>
+</section>
+<section id="tokens">
+ <h2>Text, background and foreground</h2>
+ <p class="lead">Every pair below is calculated live. Pairs that fail are banned for text.</p>
+ <div class="g2" id="tok"></div>
+ <h3>Contrast checks</h3>
+ <div class="g2" id="cp"></div>
+</section>
+<section id="status">
+ <h2>Status colours</h2>
+ <p class="lead">Colour, icon and label always appear together. Information uses blue instead of UX4G’s cyan, so teal stays reserved for the brand.</p>
+ <div class="chips" id="chips"></div>
+ <h3>Semantic colours</h3>
+ <div class="g2" id="sem"></div>
+</section>
+<section id="type">
+ <h2>Typography</h2>
+ <p class="lead">Noto Sans for all interface text and Noto Sans Display for large display styles only. Both cover English and Hindi. Sizes are in rem, so text follows the reader’s browser setting.</p>
+ <div class="ty" id="ty"></div>
+ <p class="lead" style="margin-top:16px" lang="hi">हिंदी पाठ: अनुमोदन के लिए लंबित अनुरोध (पंक्ति की ऊँचाई 1.8)</p>
+</section>
+<section id="space">
+ <h2>Spacing and shape</h2>
+ <p class="lead">A 4 px base scale with 2 px fine steps. Always use a token, never a guessed value.</p>
+ <div class="card" id="sp"></div>
+ <h3>Corner radius</h3>
+ <div class="chips" id="rad"></div>
+</section>
+<section id="layout">
+ <h2>Layout</h2>
+ <p class="lead">12 columns, 24 px gutter, content up to 1200 px (1320 px on wide screens) and reading text up to 720 px. Breakpoints: 576, 768, 992, 1200 and 1400 px.</p>
+ <div class="grid12"><div style="--s:12">12</div></div>
+ <div class="grid12"><div style="--s:8">Main content: 8</div><div style="--s:4">Sidebar: 4</div></div>
+ <div class="grid12"><div style="--s:3">3</div><div style="--s:3">3</div><div style="--s:3">3</div><div style="--s:3">3</div></div>
+ <p class="lead">Request detail screens use 8 + 4 columns, with a sticky action bar. Dashboard cards use four 3-column tiles. On phones everything stacks to one column.</p>
+</section>
+<section id="parts">
+ <h2>Core components</h2>
+ <div class="g2">
+  <div class="card"><h3 style="margin-top:0">Buttons</h3><div class="chips"><button class="btn b1">Approve request</button><button class="btn b2">Save draft</button><button class="btn b3">Reject request</button><button class="btn b4" disabled>Unavailable</button></div></div>
+  <div class="card"><h3 style="margin-top:0">Form field</h3>
+   <label class="fld"><span>Remarks</span><input value="Looks fine" aria-describedby="h1"><small id="h1">Required when you reject or return a request.</small></label>
+   <label class="fld"><span>Remarks</span><input class="e" value="OK" aria-invalid="true" aria-describedby="h2"><small class="e" id="h2">Enter at least 10 characters so the requester knows what to change.</small></label>
+  </div>
+ </div>
+</section>
+<section id="access">
+ <h2>Accessibility</h2>
+ <div class="g2">
+  <div class="card"><h3 style="margin-top:0">Standards</h3><p><a href="https://www.w3.org/TR/WCAG21/" target="_blank" rel="noopener noreferrer">WCAG 2.1</a> Level AA and <a href="https://guidelines.india.gov.in/" target="_blank" rel="noopener noreferrer">GIGW 3.0</a>, on the <a href="https://www.ux4g.gov.in/" target="_blank" rel="noopener noreferrer">UX4G</a> component base.</p></div>
+  <div class="card"><h3 style="margin-top:0">Keyboard and focus</h3><p>Every action works by keyboard. Focus ring: 3 px teal on light surfaces, gold on dark ones.</p></div>
+  <div class="card"><h3 style="margin-top:0">Contrast</h3><p>4.5:1 for text and 3:1 for controls. Input borders use #737373.</p></div>
+  <div class="card"><h3 style="margin-top:0">Reflow and zoom</h3><p>Works at 200% zoom and at 320 px width without sideways scrolling.</p></div>
+  <div class="card"><h3 style="margin-top:0">Language</h3><p>English and Hindi, with the correct language set on every region.</p></div>
+  <div class="card"><h3 style="margin-top:0">Accessibility menu</h3><p>Text size, contrast, skip link, screen reader support, animation control and cursor options on every page.</p></div>
+ </div>
+</section>
+<section id="refs">
+ <h2>Official references</h2>
+ <p class="lead">The standards and design system this guide follows. Each link opens the original source in a new tab.</p>
+ <div class="g2">
+  <div class="card"><h3 style="margin-top:0">WCAG 2.1</h3><p>Web Content Accessibility Guidelines from the W3C. The admin console targets Level AA.</p><ul><li><a href="https://www.w3.org/TR/WCAG21/" target="_blank" rel="noopener noreferrer">WCAG 2.1 full specification</a></li><li><a href="https://www.w3.org/WAI/WCAG21/quickref/" target="_blank" rel="noopener noreferrer">WCAG 2.1 quick reference</a></li></ul></div>
+  <div class="card"><h3 style="margin-top:0">GIGW 3.0</h3><p>Guidelines for Indian Government Websites and Apps, issued by NIC under MeitY.</p><ul><li><a href="https://guidelines.india.gov.in/" target="_blank" rel="noopener noreferrer">GIGW official portal</a></li><li><a href="https://guidelines.india.gov.in/scope-and-objective/" target="_blank" rel="noopener noreferrer">Scope and objective</a></li></ul></div>
+  <div class="card"><h3 style="margin-top:0">UX4G Design System 3.0</h3><p>The Government of India design system, built by NeGD under MeitY.</p><ul><li><a href="https://www.ux4g.gov.in/" target="_blank" rel="noopener noreferrer">UX4G home</a></li><li><a href="https://www.ux4g.gov.in/foundations/color" target="_blank" rel="noopener noreferrer">Colour system</a></li><li><a href="https://www.ux4g.gov.in/foundations/typography" target="_blank" rel="noopener noreferrer">Typography</a></li><li><a href="https://www.ux4g.gov.in/foundations/spacing" target="_blank" rel="noopener noreferrer">Spacing and layout</a></li><li><a href="https://doc.ux4g.gov.in/" target="_blank" rel="noopener noreferrer">Developer documentation</a></li></ul></div>
+ </div>
+</section>
+</main>
+<footer><div class="w">ABC | FaceDetectAPI Admin Console | Style guide v1.0, October 2026</div></footer>
+<script>
+const R=[["Primary: ABC Teal (anchor 600)",["#EDF7F8","#D5EFF0","#ABE0E3","#70CDD2","#22B7BF","#04939A","#00646B","#005257","#003F42","#002C2E","#00181A"]],
+["Secondary: Harvest Gold (anchor 400)",["#FFF8E5","#FFF0C7","#FFE18F","#FDCD49","#F2B705","#BE8C04","#946C00","#755600","#574000","#332500","#1A1300"]],
+["Tertiary: Logo Aqua (anchor 500)",["#EBF7F9","#D4EDF2","#ACDCE7","#74C9DC","#21BBDE","#1897B4","#137E96","#0E687C","#0A5161","#063742","#032026"]],
+["Neutral (UX4G)",["#FAFAFA","#F5F5F5","#E5E5E5","#D9D9D9","#A1A1A1","#737373","#525252","#404040","#262626","#171717","#0A0A0A"]]];
+const S=[50,100,200,300,400,500,600,700,800,900,950],N=[50,100,200,300,400,500,600,700,800,900,950];
+const $=id=>document.getElementById(id);
+const L=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const CR=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const ink=h=>CR(h,"#171717")>=CR(h,"#FFFFFF")?"#171717":"#FFFFFF";
+const cp=h=>{try{navigator.clipboard.writeText(h)}catch(e){}};
+$("stripes").innerHTML=R.slice(0,3).map(r=>"<div>"+r[1].map(h=>`<span style="background:${h}"></span>`).join("")+"</div>").join("");
+$("ramps").innerHTML=R.map((r,i)=>`<div class="ramp"><h3>${r[0]}</h3><div class="sw">${r[1].map((h,j)=>`<button style="background:${h};color:${ink(h)}" aria-label="${r[0]} ${S[j]} ${h}, copy" onclick="cp('${h}')"><b>${S[j]}</b>${h}</button>`).join("")}</div></div>`).join("");
+const T=[["Text primary","#171717","Body and headings","#FFFFFF"],["Text secondary","#404040","Descriptions and helper text","#FFFFFF"],["Text tertiary","#737373","Timestamps. White surfaces only","#FFFFFF"],["Brand text and links","#00646B","Links, headings, outline buttons","#FFFFFF"],["Text on brand","#FFFFFF","On teal and dark surfaces","#00646B"],["Text on gold","#171717","Dark text only on gold","#F2B705"]];
+const B=[["Page","#F5F5F5","Application background"],["Surface","#FFFFFF","Cards, tables, forms, modals"],["Subtle","#E5E5E5","Section bands, disabled fields"],["Brand soft","#D5EFF0","Selected states, soft panels"],["Brand strong","#00646B","Header band, primary buttons"],["Brand darkest","#002C2E","Footer, dark navigation"],["Accent","#F2B705","Highlights, counters"],["Input border","#737373","Field borders, 4.74:1 on white"],["Focus ring","#005257","Gold #F2B705 on dark surfaces"]];
+$("tok").innerHTML=`<div class="card"><h3 style="margin-top:0">Text</h3>${T.map(t=>`<div class="row"><span class="dot" style="background:${t[3]};color:${t[1]};display:grid;place-items:center;font-weight:700;font-size:13px">A</span><div><b>${t[0]}</b> <code>${t[1]}</code><br><small>${t[2]}</small></div></div>`).join("")}</div><div class="card"><h3 style="margin-top:0">Background and foreground</h3>${B.map(t=>`<div class="row"><span class="dot" style="background:${t[1]}"></span><div><b>${t[0]}</b> <code>${t[1]}</code><br><small>${t[2]}</small></div></div>`).join("")}</div>`;
+const P=[["#171717","#FFFFFF","Body text"],["#404040","#FFFFFF","Secondary text"],["#737373","#FFFFFF","Tertiary text"],["#737373","#F5F5F5","Tertiary on page grey (banned)"],["#00646B","#FFFFFF","Brand text and links"],["#FFFFFF","#00646B","Primary button"],["#171717","#F2B705","Text on gold"],["#F2B705","#FFFFFF","Gold text on white (banned)"],["#FFFFFF","#B3251E","Destructive button"],["#F2B705","#002C2E","Gold focus ring on footer teal"]];
+$("cp").innerHTML=P.map(p=>{const r=CR(p[0],p[1]),v=r>=4.5?"Passes AA":r>=3?"Large text and controls only":"Fails";return `<div class="cp" style="background:${p[1]};color:${p[0]}"><strong>Aa</strong><div>${p[2]}<small>${r.toFixed(2)}:1 | ${v}</small></div></div>`}).join("");
+const C=[["Draft","#F5F5F5","#404040","#737373","✎"],["Submitted","#E7F2FF","#04409F","#1157CE","➤"],["Pending activation","#FFE7BF","#AD4E00","#FA8C16","◔"],["In review","#D4EDF2","#0A5161","#1897B4","⌕"],["Returned for clarification","#FFF0C7","#574000","#BE8C04","↩"],["Delegated","#D5EFF0","#005257","#00646B","⇄"],["Escalated","#8A1A16","#FFFFFF","#8A1A16","▲"],["On hold","#E5E5E5","#262626","#525252","❚❚"],["Approved","#DDF8D8","#00522C","#128937","✓"],["Rejected","#FFECEE","#8A1A16","#DB372D","✕"],["Cancelled","#F5F5F5","#525252","#A1A1A1","⊘"]];
+$("chips").innerHTML=C.map(c=>`<span class="chip" style="background:${c[1]};color:${c[2]};border-color:${c[3]}"><span aria-hidden="true">${c[4]}</span>${c[0]}</span>`).join("");
+const M=[["Success","#128937","#00522C","#DDF8D8"],["Error","#DB372D","#8A1A16","#FFECEE"],["Warning","#FA8C16","#AD4E00","#FFE7BF"],["Information","#1157CE","#04409F","#E7F2FF"]];
+$("sem").innerHTML=M.map(m=>`<div class="card" style="background:${m[3]};border-color:${m[1]};border-left:6px solid ${m[1]};color:${m[2]}"><b>${m[0]}</b><br>Main <code>${m[1]}</code> Text <code>${m[2]}</code> Tint <code>${m[3]}</code></div>`).join("");
+const Y=[["Display/L","60px","80px",600,"Display"],["Display/XS","36px","44px",600,"Display"],["Heading/XXL","40px","44px",600],["Heading/XL","32px","36px",600],["Heading/L","28px","32px",600],["Heading/M","24px","28px",600],["Heading/S","20px","24px",600],["Heading/XS","16px","20px",600],["Heading/XXS","14px","16px",600],["Title/M","20px","24px",600],["Body/L","18px","24px",400],["Body/M","16px","24px",400],["Body/S","14px","20px",400],["Body/XS","12px","16px",400],["Label/XL","16px","20px",500],["Label/L","14px","18px",500],["Label/M","12px","16px",500],["Label/S","11px","14px",500]];
+$("ty").innerHTML=Y.map(y=>`<div><small><b>${y[0]}</b><br>${y[1]} / ${y[2]} | ${y[3]}</small><span style="font:${y[3]} ${y[1]}/${y[2]} ${y[4]?'\'Noto Sans Display\',':''}'Noto Sans',sans-serif;white-space:nowrap">Pending with me</span></div>`).join("");
+$("sp").innerHTML=[2,4,6,8,12,16,20,24,32,40,48,56,64,80,120].map((v,i)=>`<div class="sp"><span>space-${i+1} | ${v}px</span><i style="width:${v}px"></i></div>`).join("");
+$("rad").innerHTML=[["none",0],["xs",2],["sm",4],["md",8],["lg",12],["xl",16],["2xl",24],["full",999]].map(r=>`<div style="text-align:center;font-size:13px"><div style="width:64px;height:64px;background:#00646B;border-radius:${r[1]}px;margin-bottom:4px"></div>${r[0]}${r[1]<999?" "+r[1]+"px":""}</div>`).join("");
+</script>
+</body>
+</html>

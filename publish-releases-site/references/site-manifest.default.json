@@ -1,0 +1,203 @@
+{
+ "title": "Delivery documents",
+ "subtitle": "<Product name>",
+ "intro": "<Product name>. Prepared by <author> for <client>. Draft v0.1 for review.",
+ "note": "All documents are drafts. Text in blue is suggested and needs confirmation.",
+ "brand_teal": "00646B",
+ "out": "<site folder>/Delivery",
+ "back_url": "../index.html",
+ "back_label": "Back to the review site",
+ "site_card": {
+  "index": "<site folder>/index.html",
+  "href": "Delivery/index.html",
+  "title": "Delivery documents",
+  "sub": "Epics, stories, designs, tests, traceability and plan"
+ },
+ "copy": [
+  {
+   "from": "docs/modules",
+   "to": "modules",
+   "recursive": true,
+   "skip": [
+    "/pseudo-code/",
+    "/archive/"
+   ]
+  },
+  {
+   "from": "docs/coverage",
+   "to": "coverage"
+  },
+  {
+   "from": "docs/rtm",
+   "to": "rtm"
+  },
+  {
+   "from": "docs/test-cases",
+   "to": "test-cases"
+  },
+  {
+   "from": "docs/module-checklist",
+   "to": "module-checklist"
+  },
+  {
+   "from": "docs/ux",
+   "to": "ux"
+  },
+  {
+   "from": "docs/foundation",
+   "to": "foundation"
+  },
+  {
+   "from": "docs/standards",
+   "to": "standards"
+  }
+ ],
+ "extra_files": [
+  {
+   "from": "ToDo",
+   "to": "ToDo",
+   "pattern": "*.html"
+  }
+ ],
+ "render": [
+  {
+   "glob": "docs/modules/*/MODULE-HOME.md",
+   "to": "modules/{g1}/MODULE-HOME.html",
+   "title": "Module {g1}",
+   "back": "../../index.html"
+  },
+  {
+   "glob": "docs/modules/*/lld/EPIC-*/pseudo-code/README.md",
+   "to": "modules/{g1}/lld/{g2}/pseudo-code/README.html",
+   "title": "Pseudo-code {g2}",
+   "back": "../LLD-{g2}*.html"
+  },
+  {
+   "glob": "docs/MASTER-INDEX.md",
+   "to": "MASTER-INDEX.html",
+   "title": "Master index",
+   "back": "index.html"
+  },
+  {
+   "glob": "docs/releases/planned/STANDBY-*.md",
+   "to": "releases/planned/{name}.html",
+   "title": "{name}",
+   "back": "index.html",
+   "index_page": {
+    "to": "releases/planned/index.html",
+    "title": "Standby sprint plans",
+    "intro": "Plans only.",
+    "back": "../../index.html"
+   }
+  }
+ ],
+ "link_fixes": [
+  [
+   "MASTER-INDEX.md",
+   "MASTER-INDEX.html"
+  ]
+ ],
+ "sections": [
+  {
+   "heading": "Indexes",
+   "cards": [
+    {
+     "href": "modules/EPICS-INDEX.html",
+     "title": "Epics",
+     "sub": "Word and web page for each epic"
+    },
+    {
+     "href": "modules/STORIES-INDEX.html",
+     "title": "User stories",
+     "sub": "Stories per epic, with acceptance criteria"
+    },
+    {
+     "href": "modules/lld-index.html",
+     "title": "Low-level designs",
+     "sub": "Slices per story, security controls, reserved sub-task IDs, pseudo-code"
+    },
+    {
+     "href": "modules/subtasks-index.html",
+     "title": "Sub-tasks",
+     "sub": "Work cards per story"
+    },
+    {
+     "href": "modules/testcases-index.html",
+     "title": "Test cases",
+     "sub": "Core, functional, workflow, security, performance, integrated chains and web probes"
+    }
+   ]
+  },
+  {
+   "heading": "Rules for the build",
+   "cards": [
+    {
+     "href": "foundation/SECURITY-BASELINE-v0.1.html",
+     "title": "Secure coding baseline",
+     "sub": "The security controls built into the code and how each is proved"
+    },
+    {
+     "href": "standards/CODING-AND-DOCUMENTATION-STANDARD-v0.1.html",
+     "title": "Coding and documentation standard",
+     "sub": "File headers, trace tags, layers, tests and reviewer checklist"
+    },
+    {
+     "href": "../HLD/<HLD file>.html",
+     "title": "High-level design",
+     "sub": "Architecture, security design and data"
+    }
+   ]
+  },
+  {
+   "heading": "Traceability and plan",
+   "cards": [
+    {
+     "href": "rtm/RTM-MASTER-v0.1.html",
+     "title": "Requirements traceability matrix (master)",
+     "sub": "Requirement to story, design, sub-task and test case"
+    },
+    {
+     "href": "coverage/INTEGRATION-MATRIX-v0.1.html",
+     "title": "Integration matrix and gap list",
+     "sub": "Workflow coverage and hand-overs between modules"
+    },
+    {
+     "href": "module-checklist/MODULE-CHECKLIST.html",
+     "title": "Module checklist and completion plan",
+     "sub": "Modules, dependencies, regression releases"
+    },
+    {
+     "href": "releases/planned/index.html",
+     "title": "Standby sprint plans",
+     "sub": "Plans only"
+    },
+    {
+     "href": "test-cases/TESTCASES-OWASP-WEB-v0.1.html",
+     "title": "Web probes of the running application",
+     "sub": "One probe per applicable row of the baseline"
+    },
+    {
+     "href": "ux/UX-INVENTORY-v0.1.html",
+     "title": "UX fidelity inventory",
+     "sub": "High-fidelity pages, states and their UX test cases"
+    },
+    {
+     "href": "ToDo/MASTER-TODO.html",
+     "title": "Master to-do",
+     "sub": "Open gaps and items waiting on the owner"
+    },
+    {
+     "href": "MASTER-INDEX.html",
+     "title": "Master index",
+     "sub": "Every document of the project"
+    }
+   ]
+  }
+ ],
+ "module_table": {
+  "heading": "Modules",
+  "glob": "docs/modules/*/MODULE-HOME.md",
+  "epics_dir": "epics",
+  "epic_prefix": "EPIC-"
+ }
+}

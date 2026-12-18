@@ -1,0 +1,23 @@
+import{n as e}from"./rolldown-runtime-2s6bX4vc.js";import{t}from"./react-C7Icd8fu.js";import{a as n}from"./iframe-cIqYvEvn.js";import{i as r,r as i}from"./hf-B26zd8SP.js";import{n as a,t as o}from"./HfIcon-CxGBlHjD.js";function s({modules:e,cells:t,onChange:n,lockedKeys:r=[]}){let[a,s]=(0,l.useState)({}),d=e=>t.find(t=>t.permissionKey===e),f=(e,r,i)=>n([...t.filter(t=>t.permissionKey!==e),{permissionKey:e,allowed:r,...i?{scope:i}:{}}]);return(0,c.jsx)(`div`,{"data-testid":`roles-switches`,children:e.map((e,t)=>{let n=e.permissions.filter(e=>d(e.key)?.allowed).length,l=a[e.name]===void 0?t<2:!a[e.name],p=()=>s({...a,[e.name]:l});return(0,c.jsxs)(`div`,{className:i(`perm-mod`,l&&`open`),children:[(0,c.jsxs)(`header`,{tabIndex:0,role:`button`,"aria-expanded":l,onClick:p,onKeyDown:e=>(e.key===`Enter`||e.key===` `)&&p(),children:[(0,c.jsx)(o,{name:`chevR`,size:`sm`,className:i(`chev`)}),(0,c.jsx)(`b`,{children:e.name}),e.note&&(0,c.jsx)(`span`,{className:i(`badge b-neutral plain`),children:e.note}),(0,c.jsxs)(`small`,{children:[n,` of `,e.permissions.length,` on`]})]}),(0,c.jsx)(`div`,{className:i(`pl`),children:e.permissions.map(e=>{let t=d(e.key),n=r.includes(e.key);return(0,c.jsxs)(`div`,{className:i(`perm`),children:[(0,c.jsxs)(`span`,{children:[e.label,e.hint&&(0,c.jsx)(`small`,{children:e.hint})]}),e.scoped?(0,c.jsxs)(`select`,{className:i(`select`),"aria-label":`${e.label} scope`,disabled:n,title:n?`Locked for this role`:void 0,value:t?.allowed?t.scope??`COMPANY`:``,onChange:t=>t.target.value?f(e.key,!0,t.target.value):f(e.key,!1),children:[(0,c.jsx)(`option`,{value:``,children:`Not allowed`}),u.map(e=>(0,c.jsx)(`option`,{value:e.value,children:e.label},e.value))]}):(0,c.jsxs)(`label`,{className:i(`toggle`),title:n?`Locked for this role`:void 0,children:[(0,c.jsx)(`input`,{type:`checkbox`,role:`switch`,"aria-label":e.label,checked:t?.allowed===!0,disabled:n,onChange:t=>f(e.key,t.target.checked)}),(0,c.jsx)(`span`,{className:i(`track`)})]})]},e.key)})})]},e.name)})})}var c,l,u;function d(){return(d=e((()=>{c=n(),l=t(),r(),a(),u=[{value:`OWN`,label:`Own only`},{value:`DEPARTMENT`,label:`Own department`},{value:`COMPANY`,label:`Whole company`}],s.__docgenInfo={description:`RolePermissionSwitches.
+
+In plain words: the "Permissions by module" box of the high-fidelity design: one folding block per module with "n of m on", a toggle for a plain permission and a drop-down (Not allowed, Own only, Own department, Whole company) for a permission that has a data scope.`,methods:[],displayName:`RolePermissionSwitches`,props:{modules:{required:!0,tsType:{name:`Array`,elements:[{name:`CatalogModule`}],raw:`CatalogModule[]`},description:``},cells:{required:!0,tsType:{name:`Array`,elements:[{name:`PermissionCell`}],raw:`PermissionCell[]`},description:``},onChange:{required:!0,tsType:{name:`signature`,type:`function`,raw:`(cells: PermissionCell[]) => void`,signature:{arguments:[{type:{name:`Array`,elements:[{name:`PermissionCell`}],raw:`PermissionCell[]`},name:`cells`}],return:{name:`void`}}},description:``},lockedKeys:{required:!1,tsType:{name:`Array`,elements:[{name:`string`}],raw:`string[]`},description:``,defaultValue:{value:`[]`,computed:!1}}}}})))()}function f(){return(f=e((()=>{d()})))()}var p,m,h,g,_;function v(){return(v=e((()=>{f(),p=[{name:`Users`,permissions:[{key:`users.view`,label:`View users`,hint:``,scoped:!0},{key:`users.manage`,label:`Manage users`,hint:``,scoped:!1}]}],m={title:`Roles/RolePermissionSwitches`,component:s,parameters:{layout:`padded`}},h={args:{modules:p,cells:[{permissionKey:`users.view`,allowed:!0,scope:`COMPANY`}],onChange:()=>void 0}},g={args:{modules:p,cells:[{permissionKey:`users.manage`,allowed:!0}],onChange:()=>void 0,lockedKeys:[`users.manage`]}},_=[`SomeOn`,`Locked`],h.parameters={...h.parameters,docs:{...h.parameters?.docs,source:{originalSource:`{
+  args: {
+    modules,
+    cells: [{
+      permissionKey: 'users.view',
+      allowed: true,
+      scope: 'COMPANY'
+    }],
+    onChange: () => undefined
+  }
+}`,...h.parameters?.docs?.source}}},g.parameters={...g.parameters,docs:{...g.parameters?.docs,source:{originalSource:`{
+  args: {
+    modules,
+    cells: [{
+      permissionKey: 'users.manage',
+      allowed: true
+    }],
+    onChange: () => undefined,
+    lockedKeys: ['users.manage']
+  }
+}`,...g.parameters?.docs?.source}}}})))()}v();export{g as Locked,h as SomeOn,_ as __namedExportsOrder,m as default};

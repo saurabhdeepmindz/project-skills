@@ -1,0 +1,5 @@
+# Never upload secrets or build sources.
+.env
+.env.*
+node_modules/
+*.log

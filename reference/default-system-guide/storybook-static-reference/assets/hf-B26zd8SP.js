@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-2s6bX4vc.js";function t(...e){return e.filter(Boolean).join(` `).split(/\s+/).map(e=>`hf-${e}`).join(` `)}var n,r;function i(){return(i=e((()=>{n=`hf-admin`,r=`hf-scope hf-auth-body`})))()}export{i,n,t as r,r as t};

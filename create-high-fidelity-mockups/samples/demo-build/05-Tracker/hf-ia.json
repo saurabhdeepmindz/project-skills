@@ -1,0 +1,4 @@
+{"code": "TRK", "label": "Instruction tracker", "role": "Approver", "ia_kind": "capability", "reached_from": ["02-Approver"],
+ "pages": ["p33"], "screens": {"TRK-33": {"title": "My instructions", "source": "Screen #33", "workflow": "TR-01"}},
+ "shell": {"nav": [{"id": "dash", "label": "Dashboard", "icon": "dashboard", "href": "../02-Approver/HF-APR-20-dashboard.html"}, {"id": "trk", "label": "Instructions I track", "icon": "layers", "href": "HF-TRK-33-my-instructions.html", "badge": "1"}]},
+ "index": {"intro": "Capability IA: no login of its own; reached from the Approver menu."}}

@@ -1,0 +1,303 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Front-end structure v0.3</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Front-end structure v0.3</h1><p>28 Nov 2026</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-principles'>1. Principles</a></li><li><a href='#2-top-level'>2. Top level</a></li><li><a href='#3-src'>3. src/</a><ul><li><a href='#3a-component-folders-and-naming-v03'>3a. Component folders and naming (v0.3)</a></li></ul></li><li><a href='#4-routes-and-the-route-policy'>4. Routes and the route policy</a></li><li><a href='#5-data-flow'>5. Data flow</a></li><li><a href='#6-design-system-and-tokens'>6. Design system and tokens</a></li><li><a href='#7-session-handling-in-the-browser'>7. Session handling in the browser</a></li><li><a href='#8-tests'>8. Tests</a><ul><li><a href='#test-tools-what-is-used-where'>Test tools: what is used where</a></li></ul></li><li><a href='#9-quality-gates'>9. Quality gates</a></li><li><a href='#10-new-feature-checklist'>10. New feature checklist</a></li><li><a href='#appendix-a-differences-from-the-starter-repository-overview-25-nov-2026'>Appendix A — Differences from the starter repository overview (25 Nov 2026)</a></li><li><a href='#appendix-b-changes-from-v02-28-nov-2026'>Appendix B — Changes from v0.2 (28 Nov 2026)</a></li></ul></nav><div class='wrap'><h1 id="front-end-structure-nextjs-app-router-reusable-for-any-project-v03">Front-end structure (Next.js App Router) — reusable for any project (v0.3)</h1>
+<p>Version 0.2 · 26 Nov 2026 · decisions confirmed by Saurabh (v0.1 is in <code>archive/</code>). Written from the front end that was built for the first module of this project and from the team's repository overview (<code>frontend-overview 1.md</code>, 25 Nov 2026). Items marked <strong>[S]</strong> are Deepmindz suggestions that become rules when this document is accepted.</p>
+<p><strong>Version 0.3 · 28 Nov 2026 (release R16, sprint S31).</strong> Adds the component-folder rules, the route groups and the feature anatomy agreed with the team on 28 Nov 2026, from <code>ProjectStructure/28-Nov-2026/IPL_AMS_Project-Structure-v0.4</code> (rule IDs F, B and G are from its Section 0). v0.2 is kept unchanged. The changes are listed in Appendix B. Status of the code: <code>features/auth</code> follows the new rules (PS-10, S31); <code>users</code>, <code>roles</code>, <code>permissions</code>, <code>components/layout</code> and <code>components/ams</code> follow in S32.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-principles">1. Principles</a></li>
+<li><a href="#2-top-level">2. Top level</a></li>
+<li><a href="#3-src">3. src/</a><ul>
+<li><a href="#3a-component-folders-and-naming-v03">3a. Component folders and naming (v0.3)</a></li>
+</ul>
+</li>
+<li><a href="#4-routes-and-the-route-policy">4. Routes and the route policy</a></li>
+<li><a href="#5-data-flow">5. Data flow</a></li>
+<li><a href="#6-design-system-and-tokens">6. Design system and tokens</a></li>
+<li><a href="#7-session-handling-in-the-browser">7. Session handling in the browser</a></li>
+<li><a href="#8-tests">8. Tests</a><ul>
+<li><a href="#test-tools-what-is-used-where">Test tools: what is used where</a></li>
+</ul>
+</li>
+<li><a href="#9-quality-gates">9. Quality gates</a></li>
+<li><a href="#10-new-feature-checklist">10. New feature checklist</a></li>
+<li><a href="#appendix-a-differences-from-the-starter-repository-overview-25-nov-2026">Appendix A — Differences from the starter repository overview (25 Nov 2026)</a></li>
+<li><a href="#appendix-b-changes-from-v02-28-nov-2026">Appendix B — Changes from v0.2 (28 Nov 2026)</a></li>
+</ul>
+</div>
+<p><strong>Decisions confirmed by Saurabh on 26 Nov 2026 (v0.2):</strong> (1) Prisma is kept; Knex and Objection are not used. (2) <strong>Jest is the unit-test runner of the back end; Vitest is the unit-test runner of the front end.</strong> Each part of the project uses the runner that fits its toolchain (section on test tools). (3) The sign-in route names of the front end are adopted. (4) In the starter guide, Knex and the other differences listed in Appendix A are not followed.</p>
+<h2 id="1-principles">1. Principles</h2>
+<ol>
+<li><strong>Pages are thin.</strong> A file in <code>src/app</code> only picks a route, a layout and one feature component. Screens, hooks, calls and validation live in <code>src/features/&lt;feature&gt;/</code>.</li>
+<li><strong>Server data through TanStack Query; no mock stores for real data.</strong> Each call is a service function, wrapped by a hook that owns the query key. Zustand is only for small client state (the session, a UI flag).</li>
+<li><strong>Forms with React Hook Form and Zod</strong>; the Zod schema is the same rule set the server enforces, and the server is the authority.</li>
+<li><strong>One design system, wrapped.</strong> The government design system (UX4G) components are wrapped once in <code>src/components/ui</code>; brand colours, spacing and type come from design tokens; no new global CSS and no second modal or tab component.</li>
+<li><strong>Small files.</strong> Component 200 lines, function 30 lines, 4 parameters (props 7) [S].</li>
+<li><strong>Vitest is the unit-test runner of the front end; Jest is the runner of the back end</strong> (see "Test tools: what is used where" in section 8). Playwright for visual and journey tests.</li>
+<li><strong>No secret and no token in the browser's storage.</strong> The refresh token is an HTTP-only same-site cookie; the cookie only guides routing, the API authorises every call.</li>
+</ol>
+<h2 id="2-top-level">2. Top level</h2>
+<pre><code class="language-text">frontend/
+├── src/                    the application (section 3)
+├── tokens/                 brand.json (source of colours, spacing, type) and mapping.ts
+├── stories/                Storybook stories, one folder per area
+├── tests/                  unit/, visual/, e2e/ (section 8)
+├── scripts/                build-tokens.ts, check-headers.mjs
+├── public/                 static files
+├── .storybook/  .husky/  .github/  .nvmrc (Node 22)
+├── next.config.ts  vitest.config.mts  playwright.config.ts  eslint.config.mjs  commitlint.config.ts
+└── .env.example            NEXT_PUBLIC_API_BASE_URL and friends (typed in src/lib/env.ts)
+</code></pre>
+<h2 id="3-src">3. <code>src/</code></h2>
+<pre><code class="language-text">src/
+├── proxy.ts                request proxy: reads the session cookie, applies the route policy, redirects
+├── app/
+│   ├── layout.tsx          root layout: design-system styles, theme and query providers
+│   ├── (public)/           pages that need no session: login and the sign-in family (section 4)
+│   ├── (admin)/            pages of the Administrator inside the shell: sidebar, top bar, company and year in the header (was named (dashboard) in v0.2; the code uses (admin))
+│   ├── (workspace)/        pages of the business users (Initiator, processors, approvers, finance …); added with the first business screen [S]
+│   └── api/                only a development stand-in endpoint, removed before UAT; never real authentication
+├── features/&lt;feature&gt;/
+│   ├── components/&lt;Name&gt;/  one PascalCase folder per component: Name.tsx + index.ts (+ Name.test.tsx, Name.types.ts when needed); a whole screen is &lt;Thing&gt;Page, a URL-reading wrapper &lt;Thing&gt;Route
+│   ├── hooks/              one hook per query or mutation; a keys file (`&lt;feature&gt;.keys.ts`)
+│   ├── services/           the API calls (axios through src/lib/api-client)
+│   ├── schemas/            Zod schemas
+│   ├── types/              types of the feature
+│   ├── utils/              small pure helpers of the feature (no loose files in the feature root)
+│   ├── constants/          fixed values of the feature
+│   ├── store/              only when the feature has real client-only state (Zustand)
+│   └── index.ts            the public exports; other features import only from here
+├── components/
+│   ├── ui/                 wrappers of the design-system components (Button, Input, Select, Modal, Tabs, Switch, Badge)
+│   ├── ams/                shared project components built on ui/ (StatusBadge, ReasonDialog, NoAccess) [name: the project's short name]
+│   └── layout/             shell, side menu, top bar, breadcrumbs
+├── lib/                    api-client (interceptors, refresh on 401), env (typed), errors, queryClient, token helpers, utils
+├── providers/              theme and query providers
+├── store/                  session.store.ts (client state only)
+├── constants/              routes (names and access rules used by the proxy), config
+├── styles/                 tokens output and the few global styles
+└── types/                  shared types
+</code></pre>
+<p>Rules: a feature never imports another feature's internals (a piece shared by several business modules lives in the feature that owns it and is exported through its <code>index.ts</code>, rule F17); shared pieces move to <code>components/</code> or <code>lib/</code>; a component does not call axios, it uses a hook.</p>
+<h3 id="3a-component-folders-and-naming-v03">3a. Component folders and naming (v0.3)</h3>
+<ul>
+<li><strong>One folder per component</strong> (rule F2): <code>components/ConfirmDialog/ConfirmDialog.tsx</code> and <code>index.ts</code> (<code>export * from './ConfirmDialog'</code>). Importers use the folder name, so a folder can grow without changing any import.</li>
+<li><strong>Names:</strong> a whole screen is <code>&lt;Thing&gt;Page</code>; a wrapper that reads URL parameters and renders a page is <code>&lt;Thing&gt;Route</code>; nothing else uses these suffixes (rule F3). Kebab-case folders such as <code>set-password/</code> are only for URLs inside <code>src/app/</code> (rule F4).</li>
+<li><strong>Where a component goes</strong> (rule F5): used by one feature, in <code>features/&lt;feature&gt;/components/</code>; used by two or more features, in <code>src/components/</code> (<code>ui</code> basic pieces, <code>layout</code> the frame, <code>ams</code> project-specific shared pieces).</li>
+<li><strong>File naming</strong> (rule F13): component <code>PascalCase.tsx</code>; hook <code>useThing.ts</code>; service <code>thing.service.ts</code>; types <code>thing.types.ts</code>; schema <code>thingSchema.ts</code>; keys <code>thing.keys.ts</code>.</li>
+<li><strong>No loose files in a feature root</strong> (rule F14): helpers go to <code>utils/</code> or <code>constants/</code>; the only file at the root is <code>index.ts</code>.</li>
+<li><strong>Public door and server pages (rule F7 and its exception):</strong> other features and client code import a feature through its <code>index.ts</code>. A page in <code>src/app</code> is a server component: it imports the component folder it renders (<code>@/features/&lt;f&gt;/components/&lt;Name&gt;</code>), never the door, because the door also exports client hooks and Next.js refuses that (found in R16 S32, run 1 of the exit run).</li>
+<li><strong>Features are named by module, not by role</strong> (rule F17): <code>proposals</code> serves Initiator, processors and approvers alike.</li>
+</ul>
+<h2 id="4-routes-and-the-route-policy">4. Routes and the route policy</h2>
+<ul>
+<li><code>src/constants/routes.ts</code> lists every route with its access rule (public, signed in, role). <code>proxy.ts</code> reads it; the API still authorises every call.</li>
+<li>Public sign-in family (the names the team already built, adopted): <code>/login</code>, <code>/signing-in</code> (waiting for single sign-on), <code>/forgot-password</code>, <code>/set-password</code> (reset link), <code>/choose-password</code> (temporary password), <code>/choose-work</code> (company and financial year), <code>/no-company-access</code>. Added [S]: <code>/session-ended</code>, <code>/signed-out</code>. States of a screen (error, locked, link sent, link expired) are states of its page, not extra routes.</li>
+<li>The shell group has one URL per feature area (<code>/dashboard</code>, <code>/users</code>, <code>/users/new</code>, <code>/users/import</code>, <code>/users/[code]</code>, <code>/roles</code>, <code>/permissions</code>, <code>/master-data</code> …); the section menu is built from the routes file.</li>
+</ul>
+<h2 id="5-data-flow">5. Data flow</h2>
+<p><code>component → hook (TanStack Query) → service → api-client → API</code>. The api-client adds the access token, reads the failure body <code>{ error: { code, message, fields[] } }</code> into a typed error, and on <code>401 SESSION_ENDED</code> clears local data and shows the session-ended page. Query keys are built in the feature's keys file so a mutation can refresh the right lists. A rights check on the screen only hides a button; the server decides.</p>
+<h2 id="6-design-system-and-tokens">6. Design system and tokens</h2>
+<ul>
+<li><code>npm run tokens:build</code> turns <code>tokens/brand.json</code> into the style variables; Storybook shows them; the visual test compares them.</li>
+<li>Tailwind (<code>tw:</code> prefix) only for layout gaps; no colours, no custom components in Tailwind.</li>
+<li>No inline <code>style={{}}</code>, no CSS modules for new work, no new global file; a new look is a token change.</li>
+<li>Every component in <code>ui/</code> and <code>ams/</code> has a story with the accessibility add-on; every control has a label; an error is shown in words and an icon, not colour alone.</li>
+</ul>
+<h2 id="7-session-handling-in-the-browser">7. Session handling in the browser</h2>
+<p>An idle timer shows the warning before the time-out and calls the keep-alive on "Stay signed in"; sign-out in one tab signs out the others (browser channel) [S]; after sign-out no protected page is shown from the cache; the company and year come from the session, never typed into a request.</p>
+<h2 id="8-tests">8. Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Tool</th>
+<th>Where</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit: components, hooks, services</td>
+<td>Vitest + Testing Library</td>
+<td><code>tests/unit/...</code> mirrors <code>src/</code></td>
+<td>a mock server for the API</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>Vitest (storybook project)</td>
+<td><code>stories/</code></td>
+<td>one story per state; accessibility checked</td>
+</tr>
+<tr>
+<td>Visual (design tokens)</td>
+<td>Playwright against the built Storybook</td>
+<td><code>tests/visual/</code></td>
+<td><code>npx playwright test</code></td>
+</tr>
+<tr>
+<td>Story journeys</td>
+<td>Playwright, <code>E2E=1</code>, real API and web build</td>
+<td><code>tests/e2e/&lt;story&gt;.spec.ts</code></td>
+<td>one test per acceptance criterion; screenshots <code>TC-&lt;id&gt;_&lt;step&gt;.png</code></td>
+</tr>
+<tr>
+<td>Workflow journeys <code>WF-&lt;id&gt;</code></td>
+<td>Playwright</td>
+<td><code>tests/e2e/workflows/</code></td>
+<td>one per workflow, start to end</td>
+</tr>
+<tr>
+<td>Integration journeys <code>IT-&lt;from&gt;-&lt;to&gt;</code></td>
+<td>Playwright</td>
+<td><code>tests/e2e/integration/</code></td>
+<td>across modules</td>
+</tr>
+</tbody>
+</table>
+<p>Lessons: the framework keeps visited pages hidden in the page, so use <code>.filter({ visible: true })</code> for labels and test ids; pick unused employee codes or names for data a journey creates; set <code>E2E_SHOTS</code> and <code>RBAC_OUT</code> so output goes where the sprint keeps it. A test is never an empty body: use <code>it.todo</code> or <code>test.fixme</code> with a reason.</p>
+<h3 id="test-tools-what-is-used-where">Test tools: what is used where</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Unit-test runner</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Front end (Next.js, React)</strong></td>
+<td><strong>Vitest</strong> with Testing Library</td>
+<td>One tool for components, hooks, services and the Storybook stories (the <code>storybook</code> project); it shares the TypeScript and path set-up of the app</td>
+</tr>
+<tr>
+<td><strong>Back end (NestJS)</strong></td>
+<td><strong>Jest</strong></td>
+<td>It is the NestJS standard; see the back-end structure</td>
+</tr>
+<tr>
+<td>Journeys, visual tests</td>
+<td>Playwright</td>
+<td>Always against the built Storybook (visual) or the real API and web build (journeys)</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: one unit-test runner per part. The starter front-end repository had Jest and Vitest both configured; the front end keeps <strong>Vitest only</strong>, and Jest stays in the back end.</p>
+<h2 id="9-quality-gates">9. Quality gates</h2>
+<p><code>npm run lint</code> (ESLint and the header check), <code>npm run typecheck</code>, <code>npm test</code> (unit), <code>npm run test:stories</code>, <code>npm run test:visual</code>, <code>npm run build</code>; husky runs lint and commit-message checks; every file has the standard header and trace tags.</p>
+<h2 id="10-new-feature-checklist">10. New feature checklist</h2>
+<ol>
+<li><code>src/features/&lt;feature&gt;/</code> with <code>components/&lt;Name&gt;/</code> (one folder per component), hooks, services, schemas, types, <code>utils/</code> and <code>constants/</code> when needed, <code>index.ts</code>.</li>
+<li>A route file in <code>src/app/(dashboard)/</code> (or <code>(public)/</code>) that renders one feature component; the route and its access rule in <code>routes.ts</code>.</li>
+<li>Hooks with a keys file; no mock data in production code.</li>
+<li>Stories for each new component; unit tests per hook and component; a journey per acceptance criterion.</li>
+<li>Header and tags on every file; files under 200 lines.</li>
+</ol>
+<h2 id="appendix-a-differences-from-the-starter-repository-overview-25-nov-2026">Appendix A — Differences from the starter repository overview (25 Nov 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>Starter overview says</th>
+<th>This structure</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users and master data use fixtures and a local Zustand store; a full reload restores them</td>
+<td>Services and TanStack Query hooks against the real API</td>
+<td>A real system; the alignment list items 1 and 7</td>
+</tr>
+<tr>
+<td>Demo sign-in through a local <code>POST /api/auth/login</code>; session saved in the browser</td>
+<td>Real sign-in through the Auth API; refresh token in an HTTP-only cookie; the demo endpoint is removed before UAT</td>
+<td>HLD §11.2; alignment list item 2</td>
+</tr>
+<tr>
+<td><code>npm test</code> runs Jest; Jest and Vitest are both configured</td>
+<td><strong>Vitest only in the front end</strong> (Jest stays in the back end)</td>
+<td>One runner per part; confirmed 26 Nov 2026</td>
+</tr>
+<tr>
+<td>Group <code>(dashboard)</code> for the admin shell</td>
+<td>The same name, shared by every role [S]</td>
+<td>Other roles need the same shell</td>
+</tr>
+<tr>
+<td>User import updates existing employee codes (in memory)</td>
+<td>Import creates users only; update from file is a change request</td>
+<td>Scope of the first release</td>
+</tr>
+<tr>
+<td>Custom CSS files (<code>ams.css</code> and others) and own Modal and Tabs</td>
+<td>Design-system wrappers and tokens</td>
+<td>Alignment list items 3 to 5</td>
+</tr>
+<tr>
+<td>Login routes <code>/login</code>, <code>/signing-in</code>, <code>/choose-work</code>, <code>/forgot-password</code>, <code>/set-password</code>, <code>/choose-password</code>, <code>/no-company-access</code></td>
+<td>Adopted; <code>/session-ended</code> and <code>/signed-out</code> added</td>
+<td>The names already match the screens</td>
+</tr>
+</tbody>
+</table>
+<h2 id="appendix-b-changes-from-v02-28-nov-2026">Appendix B — Changes from v0.2 (28 Nov 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>v0.2 says</th>
+<th>v0.3 says</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Components are files in <code>features/&lt;feature&gt;/components/</code></td>
+<td>One PascalCase folder per component with <code>index.ts</code> (rule F2); <code>&lt;Thing&gt;Page</code> and <code>&lt;Thing&gt;Route</code> names (rule F3)</td>
+<td>The team's frontend guide; easy search and room to grow</td>
+</tr>
+<tr>
+<td>Feature anatomy: components, hooks, services, schemas, types, <code>index.ts</code></td>
+<td>Adds <code>utils/</code>, <code>constants/</code>, optional <code>store/</code>; no loose files in the feature root (rules F6, F14)</td>
+<td><code>landing.map.ts</code> and <code>rememberChoices.ts</code> sat loose in <code>features/auth</code></td>
+</tr>
+<tr>
+<td>Route group <code>(dashboard)</code></td>
+<td><code>(admin)</code> for the Administrator (what the code uses) and <code>(workspace)</code> for business users (rule F16)</td>
+<td>The roles need different shells; the name now matches the code</td>
+</tr>
+<tr>
+<td>A shared piece may be used by any feature</td>
+<td>Features are named by module, shared business pieces are owned by one feature and exported through its <code>index.ts</code> (rule F17)</td>
+<td>Proposal viewer and approval path are shared by several roles</td>
+</tr>
+<tr>
+<td>Stories are in <code>stories/</code></td>
+<td>Unchanged; every shared piece has a story (rule F12)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>No CSS modules for new work</td>
+<td>Unchanged; styling is Tailwind and tokens (rule F11)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

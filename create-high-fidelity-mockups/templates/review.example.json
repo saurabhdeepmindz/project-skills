@@ -1,0 +1,37 @@
+{
+ "title": "Approver wireframes — review against the IA workflows",
+ "subtitle": "<Project> · IA 02 Approver · <Vendor> · <date> · for team review",
+ "summary": "I checked the 3 Approver workflows (AP-01 dashboard, AP-02 act on a proposal, AP-03 history) and the IA-02 diagram against the wireframes. Every step has a wireframe and no new screen is needed. Two gaps were fixed on <date>. Three points need your input.",
+ "how_to_respond": [
+  "Write your answer in the Team input column (yellow cells). Each cell has a suggested response — keep one option, edit it, or write your own under it.",
+  "Rows marked \"No input needed — fixed\" are already done; check them in the wireframes and comment only if you disagree.",
+  "Questions already asked in another review are not repeated; they are referenced (e.g. P6 in the First Processor review)."
+ ],
+ "paths": {"wireframes": "<HF root> › 02-Approver › wireframes", "workflows": "<IA-Workflows> › 02-Approver"},
+ "workflows": [
+  {"id": "AP-01 Dashboard and inbox", "wireframes": "S20", "status": "Covered. The empty inbox state was not drawn — AP-G1 fixed.", "input": "See AP-D1"},
+  {"id": "AP-02 Act on a proposal", "wireframes": "S21, S23", "status": "Covered. Return needs a rule (AP-D2).", "input": "See AP-D2"}
+ ],
+ "decisions": [
+  {"id": "AP-D1", "decision": "Landing page", "detail": "Which screen opens first for an approver who also initiates?",
+   "options": ["Accepted — the approver dashboard (S20); switch role from the header", "The initiator dashboard", "Other: …"]},
+  {"id": "AP-D2", "decision": "Return to whom", "detail": "S21 open point (a).",
+   "options": ["Accepted — the previous user only", "Any earlier user on the path", "Other: …"]},
+  {"id": "AP-D3", "decision": "Approver notifications", "detail": "Which events notify the approver (bell and e-mail)?",
+   "suggestion": "proposal received, returned to you, reminder before the time limit, escalated"}
+ ],
+ "gaps_intro": "Open points already on the wireframes stay as they are: S21 (b) attachment size.",
+ "gaps": [
+  {"id": "AP-G1", "screen": "S20 (02)", "gap": "The empty inbox state was not drawn.", "fixed": "Fixed <date>: state 3 \"Nothing pending\"; note 9."},
+  {"id": "AP-G2", "screen": "S21 (02)", "gap": "Return had no reason field.", "fixed": "Fixed <date>: reason required in the Return dialog (state 2)."}
+ ],
+ "dependencies": [
+  {"ia": "01 Login", "screens": "Landing, role switcher", "why": "Where an approver lands after sign-in.", "input": "See AP-D1"},
+  {"ia": "00 Admin", "screens": "Notification templates", "why": "Templates for the AP-D3 events.", "input": "See AP-D3"}
+ ],
+ "changes_intro": "Only the IA-folder working copies were changed; the contract baseline mockups were not. Backups are kept outside the project folder.",
+ "changes": [
+  {"wireframe": "S20 Inbox / Dashboard", "change": "State 3 \"Nothing pending\"; note 9", "also": "03 (variant)"},
+  {"wireframe": "S21 Proposal action", "change": "Return dialog: reason required", "also": "03 (variant)"}
+ ]
+}

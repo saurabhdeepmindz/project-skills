@@ -1,0 +1,1245 @@
+{
+  "schema_version": "1.1",
+  "meta": {
+    "project": "Acme",
+    "module": "Order Management Module",
+    "module_long": "Enterprise Order Management - Order Capture and Fulfilment",
+    "system": "Acme OMS (Vendor / Acme)",
+    "client": "Acme",
+    "vendor": "Vendor",
+    "author": "Jane Analyst, Vendor",
+    "layman": true,
+    "version": "0.4",
+    "status": "For Review",
+    "date": "2 Sep 2026",
+    "jargon_terms": [
+      "OMS",
+      "SLA",
+      "ERP",
+      "OTIF"
+    ],
+    "layout": "modules",
+    "printed_labels": {
+      "sec:3": "5.3",
+      "mod:M001": "5",
+      "mod:M002": "6",
+      "part:landscape": "3",
+      "part:actors": "4",
+      "part:workflows": "9",
+      "part:system_overview": "7",
+      "part:information_architecture": "8",
+      "part:open_issues": "10"
+    }
+  },
+  "sessions": [
+    {
+      "id": "01",
+      "date": "12 Aug 2026, 42 min",
+      "meeting_date": "12 Aug 2026",
+      "source": "Requirements Discussion - Session 01 (Teams/Tactiq PDF)",
+      "speakers": "R. Mehta (Acme, sales ops); J. Analyst (Vendor)"
+    },
+    {
+      "id": "02",
+      "date": "19 Aug 2026, 28 min",
+      "meeting_date": "19 Aug 2026",
+      "source": "Requirements Discussion - Session 02 (Teams/Tactiq PDF; no screen shared)",
+      "speakers": "R. Mehta, P. Iyer (Acme); J. Analyst (Vendor)"
+    },
+    {
+      "id": "03",
+      "date": "26 Aug 2026, 35 min",
+      "meeting_date": "26 Aug 2026",
+      "source": "Requirements Discussion - Session 03 (Teams/Tactiq PDF)",
+      "speakers": "R. Mehta (Acme); J. Analyst (Vendor)"
+    }
+  ],
+  "history": [
+    {
+      "version": "0.1",
+      "date": "12 Aug 2026",
+      "author": "Jane Analyst, Vendor",
+      "summary": "Initial draft from Session 01: Order Capture screen, mandatory fields, account configuration.",
+      "session": "01"
+    },
+    {
+      "version": "0.2",
+      "date": "19 Aug 2026",
+      "author": "Jane Analyst, Vendor",
+      "summary": "Session 02 incorporated (verbal only): order reference format revised, OI-002 resolved, OI-003 raised.",
+      "session": "02"
+    },
+    {
+      "version": "0.3",
+      "date": "26 Aug 2026",
+      "author": "Jane Analyst, Vendor",
+      "summary": "Session 03 incorporated: FR-001.1 reverted to the ORD-NNNN format pending a finance-system change.",
+      "session": "03"
+    },
+    {
+      "version": "0.4",
+      "date": "2 Sep 2026",
+      "author": "Jane Analyst, Vendor",
+      "summary": "Restructured into modules: Functional Landscape, Actors, module M001 (feature FR-001, workflows, screens, integrations) and M002, Overall Workflows; SOW features mapped to FR-001; M1.2 differs from the SOW (OI-004).",
+      "session": "03"
+    }
+  ],
+  "intro": {
+    "purpose": "This document records the functional requirements for the Order Management Module of Acme OMS as agreed between Acme and Vendor in the requirements discussions.",
+    "notes": [
+      "Note: Session 01 covered the Order Capture screen only. Fulfilment and invoicing will be added as further sessions are processed."
+    ],
+    "scope": [
+      "Order Capture - recording a customer order at the point of entry (Section 5.3).",
+      "Out of scope for this version: picking, dispatch, invoicing."
+    ],
+    "source_note": ""
+  },
+  "definitions": [
+    {
+      "term": "Order reference",
+      "meaning": "The unique number Acme OMS issues when an order is saved, in the form ORD-YY-NNNNN; the sequence resets each year.",
+      "session": "01",
+      "kind": "black",
+      "revisions": [
+        {
+          "session": "02",
+          "version": "0.2",
+          "previous": "The unique number Acme OMS issues when an order is saved, in the form ORD-NNNN.",
+          "new": "The unique number Acme OMS issues when an order is saved, in the form ORD-YY-NNNNN; the sequence resets each year.",
+          "reason": "Format changed in Session 02 (see FR-001.1)."
+        }
+      ]
+    },
+    {
+      "term": "Trade account",
+      "meaning": "A business customer with agreed credit terms, as opposed to a retail (cash) customer.",
+      "session": "01",
+      "kind": "black",
+      "revisions": []
+    }
+  ],
+  "sections": [
+    {
+      "no": 3,
+      "fr_ids": [
+        "FR-001"
+      ],
+      "title": "Order Capture",
+      "overview": [
+        {
+          "text": "Orders are taken on the phone and keyed later, which loses detail and delays stock reservation (S01 04:10). The Order Capture screen records the order once, while the customer is on the call, and issues the order reference immediately. Only the customer reference and the delivery date are mandatory; all other fields are configured per customer account (S01 06:30-09:45)."
+        },
+        {
+          "kind": "note",
+          "text": "Note: Field layout in Figure 5.3.1a is the analyst's reading of the whiteboard sketch shared in the session, not a final design."
+        }
+      ],
+      "figures": [
+        {
+          "id": "5.3.1a",
+          "file": "img/fig_5_3_1a.png",
+          "caption": "Order Capture screen as sketched in the session - two mandatory fields and three account-configured fields.",
+          "session": "01",
+          "width_emu": 5943600
+        }
+      ],
+      "layman": [
+        {
+          "lead": "Order Capture - ",
+          "explanation": "Most sales desks still take an order on a notepad and type it into the system afterwards. That gap is where mistakes creep in: a quantity misread, a delivery date forgotten, stock promised twice. This screen records the order once, at the moment the customer is on the phone, and hands back an order number straight away so both sides have something to quote. It is built this way because the order number is what every later step - picking, dispatch, invoice - hangs off, and issuing it immediately means stock can be reserved before the next caller asks for the same pallet. Nothing is re-keyed later, so what the customer said is what the warehouse sees.",
+          "example": "A customer rings at 9:40 am for 50 units of part AX-200 for next Tuesday. The clerk enters the customer reference and the delivery date and saves; the system issues ORD-1042 and the clerk reads it back before hanging up. Three days later the customer asks about \"order 1042\" and the warehouse finds it instantly - no notepad, no second keying."
+        },
+        {
+          "lead": "Mandatory Fields - ",
+          "explanation": "Only two things must be filled in before an order can be saved: who it is for and when they need it. Everything else - address, purchase order number, contact - can be completed later. The reason is operational: customers often ring to reserve stock before they have their own paperwork ready, and forcing the clerk to invent a purchase order number just to get past the form produces bad data that someone has to clean up afterwards. Two mandatory fields make the save fast and honest; the account settings (next capability) decide what else is asked for once the basics are in.",
+          "example": "A customer is unsure of the delivery address but needs 200 units held today. The clerk saves ORD-1043 with just the customer reference and Friday's date. Stock is reserved at once. On Thursday the customer confirms the site address and the clerk adds it to the same order; nothing had to be faked to get the order in."
+        },
+        {
+          "lead": "Account Configuration - ",
+          "explanation": "Which of the remaining fields appear, and which of them are compulsory, is set per customer account rather than fixed for everyone. A large trade customer wants its purchase order number and a site contact captured every time, because its own accounts department will reject an invoice without them; a retail customer paying by card has neither and should not be asked. Configuring this per account keeps the screen short for the people who need it short and complete for the people who need it complete, instead of one long form that everyone half-fills.",
+          "example": "The trade account \"Northgate Builders\" is set to require a purchase order number and a site contact. The retail account \"Walk-in cash sales\" requires neither and instead shows a delivery-window field. The same clerk, taking two calls in a row, sees two different forms, and the Northgate order cannot be saved until PO 4471 is typed in."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "FR-001.1",
+          "text": "The system shall issue a unique order reference in the form ORD-NNNN on creation of an order (S01 05:02).",
+          "session": "01",
+          "ts": "05:02",
+          "revisions": [
+            {
+              "type": "override",
+              "session": "02",
+              "ts": "03:40",
+              "version": "0.2",
+              "previous": "The system shall issue a unique order reference in the form ORD-NNNN on creation of an order (S01 05:02).",
+              "new": "The system shall issue a unique order reference in the form ORD-YY-NNNNN on creation of an order, resetting the sequence each year (S02 03:40).",
+              "reason": "Acme expects ~30,000 orders a year; a four-digit sequence would run out within months."
+            },
+            {
+              "type": "rejected-alternative",
+              "session": "02",
+              "ts": "05:10",
+              "version": "0.2",
+              "previous": "The system shall issue a unique order reference in the form ORD-YY-NNNNN on creation of an order, resetting the sequence each year (S02 03:40).",
+              "new": "Use the customer's own purchase order number as the order reference.",
+              "reason": "Rejected in the same discussion: retail customers have no PO number and trade customers reuse theirs across deliveries."
+            },
+            {
+              "type": "revert",
+              "session": "03",
+              "ts": "11:05",
+              "version": "0.3",
+              "previous": "The system shall issue a unique order reference in the form ORD-YY-NNNNN on creation of an order, resetting the sequence each year (S02 03:40).",
+              "new": "The system shall issue a unique order reference in the form ORD-NNNN on creation of an order (S01 05:02).",
+              "reason": "Acme's finance system cannot accept a reference longer than eight characters; volume to be handled by a six-digit sequence in a later change.",
+              "reverts_to": "01"
+            }
+          ]
+        },
+        {
+          "id": "FR-001.2",
+          "text": "Customer reference and delivery date shall be the only mandatory fields on the Order Capture screen (S01 06:30).",
+          "session": "01",
+          "ts": "06:30"
+        },
+        {
+          "id": "FR-001.3",
+          "text": "The remaining fields shown, and whether each is mandatory, shall be configurable per customer account (S01 08:15-09:45).",
+          "session": "01",
+          "ts": "08:15"
+        },
+        {
+          "id": "FR-001.4",
+          "text": "Saving an order should reserve stock for its lines immediately; this was implied by the discussion of reservation (S01 04:10) but not stated as a rule.",
+          "kind": "blue",
+          "session": "01",
+          "ts": "04:10"
+        }
+      ],
+      "tables": [
+        {
+          "title": "Screen Field Reference - Order Capture",
+          "note": "Note: The Order Capture screen exists to get an order on record while the customer is on the line. Field descriptions in blue italic are analyst-generated.",
+          "headers": [
+            "Field",
+            "Control Type",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Customer reference",
+              "Lookup",
+              "Selects the customer account; drives which further fields appear."
+            ],
+            [
+              "Delivery date",
+              "Date picker",
+              "Requested delivery date; mandatory."
+            ],
+            [
+              "Purchase order no.",
+              "Text",
+              "Customer's own PO number; mandatory only where the account requires it."
+            ],
+            [
+              "Site contact",
+              "Text",
+              "Name and phone for the delivery site; account-configured."
+            ],
+            [
+              "Delivery window",
+              "Dropdown",
+              "AM / PM / any; shown for retail accounts."
+            ]
+          ],
+          "widths": [
+            2600,
+            2800,
+            4680
+          ],
+          "col_styles": [
+            "black",
+            "black",
+            "blue"
+          ]
+        }
+      ],
+      "amendments": [
+        {
+          "session": "02",
+          "text": "FR-001.1 revised: the order reference format changed from ORD-NNNN to ORD-YY-NNNNN with a yearly reset, because the expected volume of about 30,000 orders a year exceeds a four-digit sequence. See Appendix A."
+        },
+        {
+          "session": "03",
+          "text": "FR-001.1 reverted to the Session 01 wording: the finance system limits references to eight characters, so the year prefix was dropped. See Appendix A."
+        }
+      ],
+      "module": "M001"
+    }
+  ],
+  "open_issues": [
+    {
+      "id": "OI-001",
+      "priority": "High",
+      "description": "Whether saving an order reserves stock immediately (FR-001.4) was implied but not decided. Acme to confirm; bears on the fulfilment sessions.",
+      "owner": "Acme - R. Mehta",
+      "session": "01",
+      "status": "open"
+    },
+    {
+      "id": "OI-002",
+      "priority": "Low",
+      "description": "The order reference format ORD-NNNN gives 10,000 numbers; Acme to confirm expected annual volume so the width can be set.",
+      "owner": "Acme - R. Mehta",
+      "session": "01",
+      "status": "resolved",
+      "resolved_in": "02",
+      "resolution": "Format changed to ORD-YY-NNNNN (FR-001.1 rev 1); volume confirmed at ~30,000 per year."
+    },
+    {
+      "id": "OI-003",
+      "priority": "Medium",
+      "description": "The Order Capture screen was discussed but not shown in Session 02; the delivery-window options for retail accounts (AM / PM / any) are from the Session 01 sketch and need confirming on a live screen.",
+      "owner": "Vendor - J. Analyst",
+      "session": "02",
+      "status": "open"
+    },
+    {
+      "id": "OI-004",
+      "priority": "Medium",
+      "session": "03",
+      "owner": "Acme - R. Mehta",
+      "description": "The SOW (M1.2) specifies order references as ORD-YYYY-NNNN; Session 03 settled on ORD-NNNN because of the finance-system limit. Confirm whether this changes the agreed scope (possible Change Request).",
+      "status": "open"
+    },
+    {
+      "id": "OI-005",
+      "priority": "Medium",
+      "session": "03",
+      "owner": "Acme - R. Mehta",
+      "description": "Fulfilment (M002) is in the SOW but has not been discussed: its workflows and screens are to be walked through.",
+      "status": "open"
+    }
+  ],
+  "action_items": [
+    {
+      "id": "AI-001",
+      "task": "Send the expected annual order volume by site so the reference width can be set",
+      "owner": "Acme - R. Mehta",
+      "session": "02",
+      "ts": "04:10",
+      "due": "22 Aug 2026",
+      "status": "done",
+      "closed_in": "03",
+      "outcome": "Volumes received (about 30,000 a year); superseded by the finance-system limit."
+    },
+    {
+      "id": "AI-002",
+      "task": "Confirm with finance whether the eight-character limit can be lifted",
+      "owner": "Acme - R. Mehta",
+      "session": "03",
+      "ts": "12:30",
+      "status": "open"
+    }
+  ],
+  "reference_docs": [
+    {
+      "id": "SOW",
+      "title": "Acme OMS SOW v1",
+      "kind": "sow",
+      "section_map": "actors=4.2 modules=4.3 features=5.2:M001 screens=5.3:M001 integrations=5.4:M001 workflows=6.1:M001 integration=6.3:M001 integrated=6.2",
+      "note": ""
+    }
+  ],
+  "structure": {
+    "actors": [
+      {
+        "id": "A1",
+        "name": "Order desk clerk",
+        "type": "User",
+        "notes": "Takes customer orders by phone.",
+        "status": "stated",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "confirmed",
+            "session": "01",
+            "ts": "02:00",
+            "version": "0.4",
+            "previous": "indicative",
+            "new": "stated",
+            "reason": "Confirmed in the session."
+          }
+        ],
+        "source_ref": "SOW §4.2",
+        "confirmed_in": "01"
+      },
+      {
+        "id": "A2",
+        "name": "Warehouse supervisor",
+        "type": "User",
+        "notes": "Picks and dispatches.",
+        "status": "stated",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "confirmed",
+            "session": "01",
+            "ts": "02:00",
+            "version": "0.4",
+            "previous": "indicative",
+            "new": "stated",
+            "reason": "Confirmed in the session."
+          }
+        ],
+        "source_ref": "SOW §4.2",
+        "confirmed_in": "01"
+      },
+      {
+        "id": "A3",
+        "name": "Finance system",
+        "type": "System",
+        "notes": "Receives the order reference for invoicing.",
+        "status": "indicative",
+        "session": null,
+        "ts": "",
+        "revisions": [],
+        "source_ref": "SOW §4.2"
+      }
+    ],
+    "modules": [
+      {
+        "id": "M001",
+        "name": "Sales Order Desk",
+        "band": "B1",
+        "purpose": "Take and record customer orders.",
+        "scope": "In scope",
+        "status": "stated",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "confirmed",
+            "session": "01",
+            "ts": "02:00",
+            "version": "0.4",
+            "previous": "indicative",
+            "new": "stated",
+            "reason": "Confirmed in the session."
+          }
+        ],
+        "source_ref": "SOW §4.3",
+        "confirmed_in": "01"
+      },
+      {
+        "id": "M002",
+        "name": "Fulfilment",
+        "band": "B2",
+        "purpose": "Pick, pack and dispatch saved orders.",
+        "scope": "Later phase",
+        "status": "indicative",
+        "session": null,
+        "ts": "",
+        "revisions": [],
+        "source_ref": "SOW §4.3",
+        "empty": {
+          "features": {
+            "kind": "tbc",
+            "reason": "fulfilment features are listed in the SOW summary only",
+            "oi": "OI-005",
+            "session": null
+          },
+          "workflows": {
+            "kind": "tbc",
+            "reason": "picking and dispatch flows not yet discussed",
+            "oi": "OI-005",
+            "session": null
+          },
+          "screens": {
+            "kind": "tbc",
+            "reason": "no fulfilment screen shown yet",
+            "oi": "OI-005",
+            "session": null
+          },
+          "integrations": {
+            "kind": "na",
+            "reason": "fulfilment runs inside Acme OMS; the warehouse has no separate system.",
+            "oi": "",
+            "session": null
+          }
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "M1.1",
+        "module": "M001",
+        "name": "Order entry",
+        "text": "Clerk records an order while the customer is on the call.",
+        "group": "",
+        "source_id": "M1.1",
+        "status": "stated",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "confirmed",
+            "session": "01",
+            "ts": "06:30",
+            "version": "0.4",
+            "previous": "indicative",
+            "new": "stated",
+            "reason": "Confirmed in the session."
+          }
+        ],
+        "source_ref": "SOW §5.2",
+        "fr_ids": [],
+        "family": "FR-001",
+        "confirmed_in": "01"
+      },
+      {
+        "id": "M1.2",
+        "module": "M001",
+        "name": "Order reference",
+        "text": "The system issues a reference ORD-NNNN when the order is saved (finance system limit).",
+        "group": "",
+        "source_id": "M1.2",
+        "status": "differs",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "override",
+            "session": "03",
+            "ts": "11:05",
+            "version": "0.4",
+            "previous": "text: The system issues a reference ORD-YYYY-NNNN when the order is saved.",
+            "new": "text: The system issues a reference ORD-NNNN when the order is saved (finance system limit).",
+            "reason": "Finance system accepts at most eight characters (FR-001.1).",
+            "status_from": "indicative",
+            "status_to": "differs",
+            "fields": [
+              "text"
+            ]
+          }
+        ],
+        "source_ref": "SOW §5.2",
+        "fr_ids": [],
+        "family": "FR-001",
+        "source_text": "text: The system issues a reference ORD-YYYY-NNNN when the order is saved.",
+        "frd_text": "text: The system issues a reference ORD-NNNN when the order is saved (finance system limit).",
+        "oi": "OI-004"
+      },
+      {
+        "id": "M1.3",
+        "module": "M001",
+        "name": "Account field set",
+        "text": "Optional fields shown per customer account.",
+        "group": "",
+        "source_id": "M1.3",
+        "status": "stated",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "confirmed",
+            "session": "01",
+            "ts": "06:30",
+            "version": "0.4",
+            "previous": "indicative",
+            "new": "stated",
+            "reason": "Confirmed in the session."
+          }
+        ],
+        "source_ref": "SOW §5.2",
+        "fr_ids": [],
+        "family": "FR-001",
+        "confirmed_in": "01"
+      },
+      {
+        "id": "M1.4",
+        "module": "M001",
+        "name": "Repeat order",
+        "text": "Copy a previous order of the same customer.",
+        "group": "",
+        "source_id": "M1.4",
+        "status": "indicative",
+        "session": null,
+        "ts": "",
+        "revisions": [],
+        "source_ref": "SOW §5.2",
+        "fr_ids": []
+      }
+    ],
+    "workflows": [
+      {
+        "id": "W1",
+        "kind": "module",
+        "module": "M001",
+        "title": "Capture a phone order",
+        "description": "The clerk records the order during the call; the system issues the reference, which the clerk reads back.",
+        "actors": [
+          "A1"
+        ],
+        "scope": "",
+        "uses": [],
+        "group": "",
+        "status": "stated",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "override",
+            "session": "01",
+            "ts": "05:02",
+            "version": "0.4",
+            "previous": "description: Call -> enter reference and date -> save -> reference read back",
+            "new": "description: The clerk records the order during the call; the system issues the reference, which the clerk reads back.; trigger: A customer phones in an order.; preconditions: Customer account exists.; outcome: Order saved with a reference.; steps: Clerk enters the customer reference and delivery date | System checks the mandatory fields | System saves the order and issues ORD-NNNN | Clerk reads the reference back",
+            "reason": "Detailed from Session 01.",
+            "status_from": "indicative",
+            "status_to": "indicative",
+            "fields": [
+              "description",
+              "trigger",
+              "preconditions",
+              "outcome",
+              "steps"
+            ]
+          },
+          {
+            "type": "confirmed",
+            "session": "01",
+            "ts": "05:02",
+            "version": "0.4",
+            "previous": "indicative",
+            "new": "stated",
+            "reason": "Confirmed in the session."
+          }
+        ],
+        "source_ref": "SOW §6.1",
+        "lanes": [
+          {
+            "id": "c",
+            "label": "Order desk clerk",
+            "kind": "actor"
+          },
+          {
+            "id": "s",
+            "label": "Acme OMS",
+            "kind": "engine"
+          },
+          {
+            "id": "d",
+            "label": "Data and systems",
+            "kind": "data"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "col": 1,
+            "lane": "c",
+            "kind": "start",
+            "text": "Customer calls with an order",
+            "next": [
+              {
+                "to": "s2"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "col": 2,
+            "lane": "c",
+            "kind": "human",
+            "text": "Enters customer reference and delivery date",
+            "refs": "S01 · FR-001.2",
+            "next": [
+              {
+                "to": "s3"
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "col": 3,
+            "lane": "s",
+            "kind": "decision",
+            "text": "Mandatory fields complete?",
+            "next": [
+              {
+                "to": "s4",
+                "label": "Yes"
+              },
+              {
+                "to": "s2",
+                "label": "No"
+              }
+            ]
+          },
+          {
+            "id": "s4",
+            "col": 4,
+            "lane": "s",
+            "kind": "auto",
+            "text": "Saves the order and issues ORD-NNNN",
+            "refs": "FR-001.1",
+            "next": [
+              {
+                "to": "s5"
+              }
+            ]
+          },
+          {
+            "id": "s5",
+            "col": 5,
+            "lane": "c",
+            "kind": "end",
+            "text": "Reads the reference back to the customer"
+          },
+          {
+            "id": "d3",
+            "col": 3,
+            "lane": "d",
+            "kind": "data",
+            "text": "reads M1 account field set"
+          },
+          {
+            "id": "d4",
+            "col": 4,
+            "lane": "d",
+            "kind": "data",
+            "text": "writes T1 order"
+          }
+        ],
+        "main_path": [
+          "Clerk enters the customer reference and delivery date",
+          "System checks the mandatory fields",
+          "System saves the order and issues ORD-NNNN",
+          "Clerk reads the reference back"
+        ],
+        "alternatives": [
+          {
+            "text": "A mandatory field is missing - the clerk is asked for it before saving."
+          }
+        ],
+        "fr_ids": [
+          "FR-001.1",
+          "FR-001.2",
+          "FR-001.3"
+        ],
+        "notes": [],
+        "features": [
+          "FR-001"
+        ],
+        "trigger": "A customer phones in an order.",
+        "preconditions": "Customer account exists.",
+        "outcome": "Order saved with a reference.",
+        "examples": [
+          {
+            "title": "Worked example",
+            "rows": [
+              [
+                "Call",
+                "Customer rings at 9:40 for 50 units of AX-200 for Tuesday."
+              ],
+              [
+                "Save",
+                "System issues ORD-1042; clerk reads it back."
+              ]
+            ]
+          }
+        ],
+        "confirmed_in": "01"
+      },
+      {
+        "id": "W2",
+        "kind": "module",
+        "module": "M001",
+        "title": "Reserve stock for an order",
+        "description": "Saving an order reserves stock for each line.",
+        "actors": [
+          "A3"
+        ],
+        "scope": "",
+        "uses": [],
+        "group": "",
+        "status": "analyst",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "override",
+            "session": "01",
+            "ts": "04:10",
+            "version": "0.4",
+            "previous": "description: Order saved -> stock reserved per line",
+            "new": "description: Saving an order reserves stock for each line.",
+            "reason": "Implied in Session 01; to be confirmed.",
+            "status_from": "indicative",
+            "status_to": "analyst",
+            "fields": [
+              "description"
+            ]
+          }
+        ],
+        "source_ref": "SOW §6.1",
+        "lanes": [
+          {
+            "id": "s",
+            "label": "Acme OMS",
+            "kind": "engine"
+          },
+          {
+            "id": "d",
+            "label": "Data and systems",
+            "kind": "data"
+          }
+        ],
+        "steps": [
+          {
+            "id": "a1",
+            "col": 1,
+            "lane": "s",
+            "kind": "start",
+            "text": "Order saved (W1)",
+            "next": [
+              {
+                "to": "a2"
+              }
+            ]
+          },
+          {
+            "id": "a2",
+            "col": 2,
+            "lane": "s",
+            "kind": "auto",
+            "text": "Reserves stock per line",
+            "refs": "FR-001.4",
+            "next": [
+              {
+                "to": "a3"
+              }
+            ]
+          },
+          {
+            "id": "a3",
+            "col": 3,
+            "lane": "s",
+            "kind": "end",
+            "text": "Stock held for the order"
+          },
+          {
+            "id": "b2",
+            "col": 2,
+            "lane": "d",
+            "kind": "data",
+            "text": "writes T2 reservation",
+            "dashed": true
+          }
+        ],
+        "main_path": [],
+        "alternatives": [],
+        "fr_ids": [
+          "FR-001.4"
+        ],
+        "notes": [],
+        "features": [
+          "FR-001"
+        ]
+      },
+      {
+        "id": "W3",
+        "kind": "integration",
+        "module": "M001",
+        "title": "Send the order reference to finance",
+        "description": "On save the order reference and customer account go to the finance system.",
+        "actors": [
+          "A3"
+        ],
+        "scope": "",
+        "uses": [],
+        "group": "",
+        "status": "depends",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "override",
+            "session": "03",
+            "ts": "11:05",
+            "version": "0.4",
+            "previous": "description: Order saved -> reference and account sent -> acknowledged",
+            "new": "description: On save the order reference and customer account go to the finance system.",
+            "reason": "Finance limit discussed in Session 03.",
+            "status_from": "indicative",
+            "status_to": "depends",
+            "fields": [
+              "description"
+            ]
+          }
+        ],
+        "source_ref": "SOW §6.3",
+        "lanes": [
+          {
+            "id": "s",
+            "label": "Acme OMS",
+            "kind": "engine"
+          },
+          {
+            "id": "x",
+            "label": "Finance system",
+            "kind": "external"
+          }
+        ],
+        "steps": [
+          {
+            "id": "f1",
+            "col": 1,
+            "lane": "s",
+            "kind": "start",
+            "text": "Order saved (W1)",
+            "next": [
+              {
+                "to": "f2"
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "col": 2,
+            "lane": "s",
+            "kind": "auto",
+            "text": "Sends reference and account",
+            "refs": "I01",
+            "next": [
+              {
+                "to": "f3"
+              }
+            ]
+          },
+          {
+            "id": "f3",
+            "col": 3,
+            "lane": "x",
+            "kind": "optional",
+            "text": "Accepts references up to 8 characters",
+            "refs": "X1 · OI-004",
+            "next": [
+              {
+                "to": "f4"
+              }
+            ]
+          },
+          {
+            "id": "f4",
+            "col": 4,
+            "lane": "s",
+            "kind": "end",
+            "text": "Acknowledgement logged"
+          }
+        ],
+        "main_path": [],
+        "alternatives": [],
+        "fr_ids": [
+          "FR-001.1"
+        ],
+        "notes": [],
+        "oi": "OI-004"
+      },
+      {
+        "id": "IBW1",
+        "kind": "integrated",
+        "module": "",
+        "title": "Phone order to invoiced reference",
+        "description": "A trade customer phones in an order for next week.",
+        "actors": [
+          "A1",
+          "A3"
+        ],
+        "scope": "",
+        "uses": [
+          "W1",
+          "W2",
+          "W3"
+        ],
+        "group": "",
+        "status": "analyst",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "override",
+            "session": "01",
+            "ts": "",
+            "version": "0.4",
+            "previous": "(not described)",
+            "new": "trigger: A trade customer phones in an order for next week.; preconditions: Account and stock records loaded.; outcome: Order saved, reference given, stock reserved, finance informed.; steps: Clerk captures the order (W1) | System reserves stock (W2) | Reference goes to finance (W3)",
+            "reason": "Joined from W1, W2 and W3.",
+            "status_from": "indicative",
+            "status_to": "analyst",
+            "fields": [
+              "trigger",
+              "preconditions",
+              "outcome",
+              "steps"
+            ]
+          }
+        ],
+        "source_ref": "SOW §6.2",
+        "lanes": [
+          {
+            "id": "c",
+            "label": "Order desk clerk",
+            "kind": "actor"
+          },
+          {
+            "id": "s",
+            "label": "Acme OMS",
+            "kind": "engine"
+          },
+          {
+            "id": "x",
+            "label": "Finance system",
+            "kind": "external"
+          }
+        ],
+        "steps": [
+          {
+            "id": "i1",
+            "col": 1,
+            "lane": "c",
+            "kind": "start",
+            "text": "Customer calls",
+            "next": [
+              {
+                "to": "i2"
+              }
+            ]
+          },
+          {
+            "id": "i2",
+            "col": 2,
+            "lane": "c",
+            "kind": "human",
+            "text": "Captures the order",
+            "refs": "W1",
+            "next": [
+              {
+                "to": "i3"
+              }
+            ]
+          },
+          {
+            "id": "i3",
+            "col": 3,
+            "lane": "s",
+            "kind": "auto",
+            "text": "Reserves stock",
+            "refs": "W2",
+            "next": [
+              {
+                "to": "i4"
+              }
+            ]
+          },
+          {
+            "id": "i4",
+            "col": 4,
+            "lane": "x",
+            "kind": "optional",
+            "text": "Receives the reference",
+            "refs": "W3",
+            "next": [
+              {
+                "to": "i5"
+              }
+            ]
+          },
+          {
+            "id": "i5",
+            "col": 5,
+            "lane": "c",
+            "kind": "end",
+            "text": "Customer has reference; stock held"
+          }
+        ],
+        "main_path": [
+          "Clerk captures the order (W1)",
+          "System reserves stock (W2)",
+          "Reference goes to finance (W3)"
+        ],
+        "alternatives": [
+          {
+            "text": "Stock is short - the order is saved and the shortfall flagged (to be discussed)."
+          }
+        ],
+        "fr_ids": [],
+        "notes": [],
+        "trigger": "A trade customer phones in an order for next week.",
+        "preconditions": "Account and stock records loaded.",
+        "outcome": "Order saved, reference given, stock reserved, finance informed."
+      }
+    ],
+    "screens": [
+      {
+        "id": "S01",
+        "module": "M001",
+        "name": "Order Capture",
+        "purpose": "Enter a phone order and get its reference.",
+        "source_id": "S01",
+        "status": "stated",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "override",
+            "session": "01",
+            "ts": "06:30",
+            "version": "0.4",
+            "previous": "(not described)",
+            "new": "diagram and links updated",
+            "reason": "Shown as a sketch in Session 01.",
+            "status_from": "indicative",
+            "status_to": "indicative",
+            "fields": []
+          },
+          {
+            "type": "confirmed",
+            "session": "01",
+            "ts": "06:30",
+            "version": "0.4",
+            "previous": "indicative",
+            "new": "stated",
+            "reason": "Confirmed in the session."
+          }
+        ],
+        "source_ref": "SOW §5.3",
+        "fr_ids": [],
+        "figures": [
+          "5.3.1a"
+        ],
+        "features": [
+          "FR-001"
+        ],
+        "confirmed_in": "01"
+      },
+      {
+        "id": "S02",
+        "module": "M001",
+        "name": "Order Search",
+        "purpose": "Find an order by reference or customer.",
+        "source_id": "S02",
+        "status": "indicative",
+        "session": null,
+        "ts": "",
+        "revisions": [],
+        "source_ref": "SOW §5.3",
+        "fr_ids": [],
+        "figures": []
+      }
+    ],
+    "integrations": [
+      {
+        "id": "I01",
+        "module": "M001",
+        "system": "Finance system",
+        "direction": "Out",
+        "data": "",
+        "source_id": "I01",
+        "status": "depends",
+        "session": null,
+        "ts": "",
+        "revisions": [
+          {
+            "type": "override",
+            "session": "03",
+            "ts": "11:05",
+            "version": "0.4",
+            "previous": "(not described)",
+            "new": "trigger: Order saved",
+            "reason": "Reference length limit raised in Session 03.",
+            "status_from": "indicative",
+            "status_to": "depends",
+            "fields": [
+              "trigger"
+            ]
+          }
+        ],
+        "source_ref": "SOW §5.4",
+        "fr_ids": [],
+        "trigger": "Order saved",
+        "workflows": [
+          "W3"
+        ],
+        "oi": "OI-004"
+      }
+    ],
+    "visuals": [],
+    "wireframes": [],
+    "bands": [
+      {
+        "id": "B1",
+        "name": "Order desk",
+        "scope": "In scope",
+        "note": "Everything the clerk does while the customer is on the phone."
+      },
+      {
+        "id": "B2",
+        "name": "Warehouse",
+        "scope": "Later phase",
+        "note": "Picking and dispatch - not yet discussed."
+      }
+    ],
+    "codes": [
+      {
+        "code": "M1",
+        "kind": "Master",
+        "meaning": "Account field set"
+      },
+      {
+        "code": "T1",
+        "kind": "Transaction",
+        "meaning": "Order"
+      },
+      {
+        "code": "T2",
+        "kind": "Transaction",
+        "meaning": "Stock reservation"
+      },
+      {
+        "code": "X1",
+        "kind": "External",
+        "meaning": "Finance system"
+      }
+    ],
+    "external_systems": [
+      {
+        "system": "Finance system",
+        "direction": "Out of OMS",
+        "workflows": [
+          "W3"
+        ],
+        "integrated": [
+          "IBW1"
+        ],
+        "dependency": "Reference length limit (OI-004)"
+      }
+    ],
+    "workflow_pages": {
+      "base_url": "https://example.vercel.app/workflows",
+      "pages": {
+        "M001": "m001-sales-order-desk.html"
+      }
+    },
+    "visual_pages": {
+      "base_url": "",
+      "frd_url": ""
+    },
+    "customer_queries": []
+  }
+}

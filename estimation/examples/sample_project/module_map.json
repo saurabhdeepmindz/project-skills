@@ -1,0 +1,20 @@
+{
+ "title": "Field Service Portal — Phase 1",
+ "source": "SampleCo FRD v1.0 feature list",
+ "features_total": 14,
+ "rows": [
+  ["B1 Work Orders", "Create, assign, track and close work orders with SLA timers", ["F1.1", "F1.2", "F1.3"], "—", "S07, S08, S09, S10", "W1"],
+  ["B2 Scheduling & Dispatch", "Dispatch board, route view, technician calendar", ["F2.1", "F2.2"], "—", "S11, S12, S13", "W2"],
+  ["B3 Technician Mobile Web", "Job list, job detail with checklist and photos, customer sign-off", ["F3.1", "F3.2"], "—", "S14, S15, S16", "W3"],
+  ["B4 Inventory & Parts", "Stock by location, parts used, reorder alerts", ["F4.1"], "—", "S17, S18, S19", "W4"],
+  ["B5 Customer Portal", "Raise and track service requests", ["F5.1"], "—", "S20, S21", "W5"],
+  ["B6 Reports & Dashboards", "SLA dashboard and six reports", ["F6.1"], "—", "S22, S23", "—"],
+  ["P1 Workflow / Rules Engine", "Work-order states and SLA rules", ["F7.1"], "—", "S24", "W1"],
+  ["P2 Masters & Excel Import", "Customer, site and parts masters with import", ["F7.2"], "—", "S04, S05, S06", "—"],
+  ["P3 Identity, Users & RBAC", "Login, users and roles", ["F7.3"], "—", "S01, S02, S03", "—"],
+  ["P4 Documents & Attachments", "Photos and signed job sheets", [], "—", "S25", "—"],
+  ["P5 Notifications", "SMS and e-mail templates", [], "—", "S26", "—"],
+  ["P6 Audit Trail", "Audit log", [], "—", "S27", "—"]
+ ],
+ "not_costed": [["F9.1", "Route optimisation solver — Phase 2"]]
+}

@@ -1,0 +1,21 @@
+{
+ "hf_root": "../demo-HighFidelityMockups",
+ "date": "05-Dec-2026",
+ "today": "2026-12-05",
+ "lang": "en",
+ "fonts_css": "",
+ "product": {"name": "Demo Approvals", "sub": "Approval Management System", "footer": "Demo data · prepared by <vendor>"},
+ "context": {"company": ["Demo Company · 1000", "Demo Subsidiary · 2000"], "year": ["FY 2026-27", "FY 2025-26"]},
+ "links": {"signOut": "../01-Login/HF-LGN-13-signed-out.html"},
+ "shell": {
+  "users": {
+   "20001": {"n": "A. Rao", "d": "Operations · Manager", "roles": ["Approver"]},
+   "20002": {"n": "B. Shah", "d": "Finance · Director", "roles": ["Approver", "Initiator"]}
+  },
+  "defaultUser": "20001",
+  "workspaces": {
+   "Approver": {"href": "../02-Approver/HF-APR-20-dashboard.html", "note": "Approver dashboard (APR-20)"},
+   "Initiator": {"href": "../01-Initiator/HF-INI-51-dashboard.html", "note": "Initiator dashboard (INI-51)"}
+  }
+ }
+}

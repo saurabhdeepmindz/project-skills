@@ -1,0 +1,61 @@
+---
+name: create-project-structure
+description: Create a feature, component, library, router or app in the right folder of a Next.js + NestJS project or of a Next.js + Python (FastAPI) project and check the structure rules (one folder per component, no loose files in a feature root, libraries in layers, controllers by module, import direction, cycles, ignore files). Client-agnostic. Use at the start of a project (init) and before adding any file whose place is not obvious.
+---
+
+# create-project-structure (v1.4)
+
+Client-agnostic. No project name, path or module code is inside the skill: the folder names and the author come from `structure.profile.json` of the project, and the rules are data (`structure.config.json`). Profiles shipped: `nextjs-nestjs` (feature-based front end, NestJS monorepo back end; rules in `rules/nextjs-nestjs.md`) and `nextjs-fastapi` (the same front end, Python back end in `apps/` and `libs/` with the same layers; rules in `rules/nextjs-fastapi.md`). Pick the profile with `init_structure.py --profile`.
+
+## What it does
+1. **init** (once per project): installs the two checkers and their configuration, an empty allow-list for each side, the npm scripts (`lint:structure`, and the existing `lint` script runs it) and `structure.profile.json`.
+2. **new item**: creates a feature, a component, a library or a controller where the rules say, refuses a request that breaks a rule (naming the rule: F4, F5, F6, B3, B9, B15 ...), and runs the checker.
+3. **check**: `npm run lint:structure` in each folder; 0 violations, known findings in the allow-list with owner and reason.
+
+## Python back end (profile `nextjs-fastapi`, v1.3)
+Same idea as the NestJS profile, in Python names: `apps/<app>/` (`main.py`, `routers/<module>/`, `schemas/<area>/`, `dependencies/`, `presenters/`, `middleware/`, `tasks/`, `commands/`), `libs/<lib>/` (`__init__.py` as the public door, `services/ repositories/<entity>/ models/ errors/ ports/ policies/`), `config/`, `migrations/` (Alembic), `tests/`. Libraries sit in layers (base, technical, domain, application core). Extra rules against the NestJS profile: **B16** the model runtime and image libraries (`onnxruntime`, `cv2`) only inside the inference lib, **B17** another library is reached only through its `__init__.py` door, and the database tools only in `libs/database`, `models/` and `repositories/<entity>/database.py` (B5). Generic reference: `../reference/PYTHON-BACKEND-STRUCTURE-v0.1.md`. The back-end checker is `scripts/check_structure.py` (AST based, `make lint-structure`); the front end is unchanged.
+```
+python -I <skill>/scripts/init_structure.py --root <project> --profile nextjs-fastapi [--component-areas ui,layout,console]
+python -I <skill>/scripts/new_item.py --root <project> app recognition_api            # a web API (default kind: rest)
+python -I <skill>/scripts/new_item.py --root <project> app jobs --kind worker          # worker or scheduler: tasks/ ; control_panel: commands/
+python -I <skill>/scripts/new_item.py --root <project> lib api_keys --layer 2
+python -I <skill>/scripts/new_item.py --root <project> router keys --app admin_api --module workspace
+python backend/scripts/check_structure.py backend
+```
+Python names are lower_snake_case (`api_keys`, not `api-keys`); a new library gets a layer (rules B3, B14); a router goes in `routers/<module>/` (B15), and a module can hold several routers (a router file that exists is refused, the module folder is not). `--kind rest|worker|scheduler|control_panel` on `app` gives a web API its `routers/ schemas/ dependencies/ middleware/ presenters/` and the other kinds only `tasks/` (worker, scheduler) or `commands/` (control panel). A library name sits in one layer only: one the profile already lists is not added twice, and asking for another layer is refused (B3). `--component-areas` on `init_structure.py` sets the shared-component areas of the front end (default `ui,layout,common`).
+
+## Commands (`<skill>` = this folder)
+```
+python -I <skill>/scripts/init_structure.py --root <project> [--frontend frontend] [--backend backend] [--author "<team>"]
+python -I <skill>/scripts/new_item.py --root <project> feature orders
+python -I <skill>/scripts/new_item.py --root <project> component OrderForm --feature orders
+python -I <skill>/scripts/new_item.py --root <project> component Chip --area ui
+python -I <skill>/scripts/new_item.py --root <project> lib billing --layer 2
+python -I <skill>/scripts/new_item.py --root <project> controller invoices --app main-api --module billing
+python -I <skill>/scripts/init_structure.py --root <project> --update      # replace the two checker scripts with this version
+```
+- `--layer` is the index in `layers` of `<backend>/structure.config.json` (the profile: 0 base, 1 technical, 2 domain, 3 application core).
+- Nothing that exists is overwritten; `init` keeps an edited configuration.
+
+## Making the rules fit the project
+- Edit `structure.config.json` (feature folders, component areas, layers, file suffixes, ignore patterns). Optional `traceTag` (front end): a header tag every component must carry; a missing tag is a warning.
+- A known finding that cannot be fixed now goes in `structure-allowlist.json`: `{"rule": "...", "key": "...", "owner": "...", "reason": "..."}`. An entry that no longer matches is reported as stale and fails the check, so the list cannot rot.
+- A project that copies design pseudo-code into the source can use the `--layout nested` option of its copy script so that new files follow the same layout.
+
+## Rules for the person or prompt
+- Follow the decision table in `rules/nextjs-nestjs.md`; never create a folder that is not in it without asking.
+- Never overwrite a file; stop when the target exists.
+- Keep `npm run lint` at 0 structure violations; do not edit the allow-list to hide a new finding without the owner's agreement.
+- If a project builds server pages (Next.js), run its build after a change to imports: unit tests do not see a server page that imports client code.
+
+## Page addresses (rule F18)
+- Page addresses follow the menu and are written once, in `src/constants/addressMap.ts` (`ROUTES`, and `LEGACY_ADDRESSES` for renamed addresses, redirected with 308 by the request proxy).
+- To switch the check on, list the menu-group prefixes in `routeMap.prefixes` of the front-end `structure.config.json` (for example `["/users", "/reports"]`). With an empty list the rule is off. A typed address of a listed prefix in a link, button, redirect or menu item outside the address map is a violation; API paths in `*.service.ts`, tests and stories are not.
+
+## Tests
+`python -I scripts/test_skill.py` (20 cases; 11 of them for the Python profile: init, items pass, refused requests, every back-end rule named, cycles, allow-list, nothing overwritten. The 9 original cases: no client name inside the skill; init on a blank project; items pass the checkers; a rule-breaking request is refused with the rule; nothing is overwritten; the checkers name a broken rule). On a real project, read-only: `python -I scripts/test_skill.py --project <folder holding frontend and backend>` runs the checkers with the project's own configuration.
+
+## Versions
+v1.4 (5 Dec 2026): five fixes found when scaffolding a real Python project: (1) `router` no longer refuses a module folder that already holds a router, so a module can have several (the same router twice is still refused); (2) `app --kind rest|worker|scheduler|control_panel`, so worker, scheduler and control panel apps no longer get web folders; (3) `lib` adds a name to its layer once, refuses a name listed in another layer (B3), and the profile no longer carries a `core` placeholder in the top layer; (4) `init_structure.py --component-areas` sets the front-end component areas per project; (5) the read-only `--project` test runs the Python checker for a Python project (it ran the NestJS one). Four more tests. Earlier files are in `archive/v1.3/`.
+v1.3 (4 Dec 2026): profile `nextjs-fastapi` (Python back end): `rules/nextjs-fastapi.md` (rules B1 to B18, G10, G11), `profiles/nextjs-fastapi/`, the checker `scripts/check_structure.py`, `init_structure.py --profile`, `new_item.py` commands `app`, `lib` and `router` in Python names, seven more tests. Earlier files are in `archive/`.
+v1.2 (28 Nov 2026): rule F18 (page addresses follow the menu and live in one address map) in the rules file and in the front-end checker, switched on by `routeMap.prefixes`; one more test. v1.1 (28 Nov 2026): the checkers also test B2 (module file), B4 (thin controllers), B5 (repository shape), B8 (DTO area folder), B12 (`process.env`), F8 (no HTTP client in components or pages), F11 (no CSS modules) and F13 for services; the rules file marks what is checked. v1.0 (28 Nov 2026): first generic version. Earlier versions go in `archive/`.

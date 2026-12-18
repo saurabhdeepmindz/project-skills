@@ -1,0 +1,4 @@
+{"code": "APR", "sid_code": "SAP", "label": "Second Approver", "role": "Approver", "variant_of": "02-Approver",
+ "ia_png": "IA-03-Second-Approver.png",
+ "shell": {"nav": [{"id": "dash", "label": "Dashboard", "icon": "dashboard", "href": "HF-APR-20-dashboard.html"}, {"id": "inbox", "label": "Inbox", "icon": "inbox", "href": "HF-APR-20-dashboard.html#inbox"}]},
+ "index": {"intro": "Variant of the Approver set (same screens, own screen ids)."}}

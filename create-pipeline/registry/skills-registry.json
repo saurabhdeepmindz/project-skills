@@ -1,0 +1,663 @@
+{
+ "registry_version": "1.4",
+ "note": "Generic master list. Location is a skill folder relative to the skills root (the folder that holds create-pipeline). No customer, path or project data belongs here; per-project status lives in the project's pipeline-state.json.",
+ "phases": {
+  "0": "Project setup",
+  "A": "Requirements and design",
+  "B": "Customer and commercial",
+  "C": "High-fidelity mock-ups",
+  "D": "Delivery foundation",
+  "E": "Build loop (repeat per sprint)",
+  "F": "Release and learning",
+  "G": "Close",
+  "U": "Utilities (on demand)"
+ },
+ "steps": [
+  {
+   "id": "S38",
+   "phase": "0",
+   "title": "Project docs folder tree, README per folder, sprint rules (docs/ in lowercase)",
+   "kind": "skill",
+   "skill": "setup-project-docs",
+   "location": "setup-project-docs",
+   "needs": [],
+   "done_check": "Tree exists, docs spelled in lowercase, master_run.py preflight reports PASS"
+  },
+  {
+   "id": "S50",
+   "phase": "0",
+   "title": "Documents site on Vercel: SOW-HTML folder, StartStopScript deploy scripts, site-menu.json (the left menu of the landing page). Set up once at the start; ask the owner which sets are for the customer (items marked internal wait for approval); after every later step that makes or changes a document, run StartStopScript\\start-vercel.bat rebuild so the latest version is live",
+   "kind": "skill",
+   "skill": "publish-releases-site",
+   "location": "publish-releases-site",
+   "needs": [
+    "S38"
+   ],
+   "done_check": "SOW-HTML, StartStopScript and site-menu.json exist, the owner has answered the audience question for every internal item (approved true or left out), start-vercel.bat rebuild deploys, the left menu lists the sets that exist (customer testing, LLD, modules, reports, project structure, pipeline status, FRD, HLD ...), the site answers 401 without the password and 200 with it",
+   "repeatable": true
+  },
+  {
+   "id": "S01",
+   "phase": "A",
+   "title": "FRD, information architecture, workflows and wireframe data (from transcripts or source documents)",
+   "kind": "skill",
+   "skill": "frd-from-transcript-v2",
+   "location": "FRD-Template/frd-from-transcript-v2",
+   "needs": [],
+   "done_check": "scripts/verify.py ends RESULT: PASS; FRD master and renders produced"
+  },
+  {
+   "id": "S02",
+   "phase": "A",
+   "title": "Role-wise wireframes and clickable screen mock-ups with customer queries",
+   "kind": "skill",
+   "skill": "screen-mockups",
+   "location": "screen-mockups",
+   "needs": [
+    "S01"
+   ],
+   "applies_to": [
+    "ui"
+   ],
+   "done_check": "Wireframe pages open; customer-inputs register produced"
+  },
+  {
+   "id": "S03",
+   "phase": "A",
+   "title": "High-Level Design (Markdown, Word, HTML site)",
+   "kind": "skill",
+   "skill": "create-hld",
+   "location": "create-hld",
+   "needs": [
+    "S01"
+   ],
+   "done_check": "scripts/verify.py ends RESULT: PASS"
+  },
+  {
+   "id": "S04",
+   "phase": "A",
+   "title": "Project structure document and checker profile",
+   "kind": "skill",
+   "skill": "create-project-structure",
+   "location": "create-project-structure",
+   "needs": [
+    "S03"
+   ],
+   "done_check": "Structure document issued; structure profile valid"
+  },
+  {
+   "id": "S39",
+   "phase": "A",
+   "title": "Coding and documentation standard (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-coding-standard",
+   "location": "create-coding-standard",
+   "needs": [
+    "S03"
+   ],
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S40",
+   "phase": "A",
+   "title": "API contract (OpenAPI) and contract versioning (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-openapi-contract",
+   "location": "create-openapi-contract",
+   "needs": [
+    "S03"
+   ],
+   "applies_to": [
+    "api",
+    "sdk"
+   ],
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S05",
+   "phase": "A",
+   "title": "Publish the review site to the customer (hosting step, not a skill)",
+   "kind": "manual",
+   "skill": "",
+   "location": "",
+   "needs": [
+    "S01",
+    "S03"
+   ],
+   "done_check": "Site reachable; link and date noted"
+  },
+  {
+   "id": "S06",
+   "phase": "B",
+   "title": "Send the client queries to the customer",
+   "kind": "manual",
+   "skill": "",
+   "location": "",
+   "needs": [
+    "S01",
+    "S03"
+   ],
+   "done_check": "Sent; date and recipient noted"
+  },
+  {
+   "id": "S07",
+   "phase": "B",
+   "title": "Fixed-bid estimate and budgetary workbook",
+   "kind": "skill",
+   "skill": "estimation",
+   "location": "estimation",
+   "needs": [
+    "S01",
+    "S03"
+   ],
+   "done_check": "scripts/check_estimate.py all PASS; workbook delivered"
+  },
+  {
+   "id": "S08",
+   "phase": "B",
+   "title": "Baseline sign-off (FRD and HLD)",
+   "kind": "manual",
+   "skill": "",
+   "location": "",
+   "needs": [
+    "S06"
+   ],
+   "done_check": "Sign-off recorded with document versions and date"
+  },
+  {
+   "id": "S09",
+   "phase": "C",
+   "title": "Re-render wireframes with states and the IA-role map (hf-handover.json)",
+   "kind": "skill",
+   "skill": "frd-from-transcript-v2",
+   "location": "FRD-Template/frd-from-transcript-v2",
+   "needs": [
+    "S02"
+   ],
+   "applies_to": [
+    "ui"
+   ],
+   "done_check": "hf-handover.json written; verify WIREFRAMES passes"
+  },
+  {
+   "id": "S37",
+   "phase": "C",
+   "title": "System guide (design system): adopt the default, swap the brand, build and publish the Storybook; before the high-fidelity mock-ups (draft skill)",
+   "kind": "skill",
+   "skill": "create-system-design",
+   "location": "create-system-design",
+   "needs": [
+    "S03",
+    "S09"
+   ],
+   "done_check": "Guide opens; token names unchanged; contrast check passes; Storybook built or deferred (no front end); published copy opens"
+  },
+  {
+   "id": "S10",
+   "phase": "C",
+   "title": "High-fidelity mock-ups, Phase A: per-IA gap review and review document",
+   "kind": "skill",
+   "skill": "create-high-fidelity-mockups",
+   "location": "create-high-fidelity-mockups",
+   "needs": [
+    "S09",
+    "S37"
+   ],
+   "repeatable": true,
+   "applies_to": [
+    "ui"
+   ],
+   "done_check": "Review document issued for the IA; TODO for team input added"
+  },
+  {
+   "id": "S11",
+   "phase": "C",
+   "title": "Team answers to the review documents received",
+   "kind": "manual",
+   "skill": "",
+   "location": "",
+   "needs": [
+    "S10"
+   ],
+   "applies_to": [
+    "ui"
+   ],
+   "done_check": "Answered documents received; answers read (scripts/review_doc.py answers)"
+  },
+  {
+   "id": "S12",
+   "phase": "C",
+   "title": "High-fidelity mock-ups, Phase B: HF build per IA",
+   "kind": "skill",
+   "skill": "create-high-fidelity-mockups",
+   "location": "create-high-fidelity-mockups",
+   "needs": [
+    "S11"
+   ],
+   "repeatable": true,
+   "applies_to": [
+    "ui"
+   ],
+   "done_check": "Screenshots of every state looked at; check_links.py reports 0 broken; tracker updated"
+  },
+  {
+   "id": "S13",
+   "phase": "D",
+   "title": "Secure-coding baseline",
+   "kind": "skill",
+   "skill": "create-secure-coding-baseline",
+   "location": "create-secure-coding-baseline",
+   "needs": [
+    "S08"
+   ],
+   "done_check": "Baseline issued"
+  },
+  {
+   "id": "S14",
+   "phase": "D",
+   "title": "Scaffold the repository from the structure profile",
+   "kind": "skill",
+   "skill": "create-project-structure",
+   "location": "create-project-structure",
+   "needs": [
+    "S04"
+   ],
+   "done_check": "Structure checker reports 0 findings"
+  },
+  {
+   "id": "S41",
+   "phase": "D",
+   "title": "Project wiring: CLAUDE.md, project commands (/prd /dev /test /merge-fix), make check gate (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-project-wiring",
+   "location": "create-project-wiring",
+   "needs": [
+    "S14",
+    "S39"
+   ],
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S42",
+   "phase": "D",
+   "title": "CI/CD, environments, containers, deploy and start/stop scripts, secret scan (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-ci-cd",
+   "location": "create-ci-cd",
+   "needs": [
+    "S41"
+   ],
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S15",
+   "phase": "D",
+   "title": "Test data",
+   "kind": "skill",
+   "skill": "create-test-data",
+   "location": "create-test-data",
+   "needs": [
+    "S01"
+   ],
+   "done_check": "Test data set issued"
+  },
+  {
+   "id": "S16",
+   "phase": "D",
+   "title": "Epics",
+   "kind": "skill",
+   "skill": "create-epics",
+   "location": "create-epics",
+   "needs": [
+    "S08"
+   ],
+   "done_check": "Epics issued"
+  },
+  {
+   "id": "S17",
+   "phase": "D",
+   "title": "User stories (each names its HF screen)",
+   "kind": "skill",
+   "skill": "create-user-stories",
+   "location": "create-user-stories",
+   "needs": [
+    "S16",
+    "S12"
+   ],
+   "done_check": "Stories issued; every front-end story names its HF screen"
+  },
+  {
+   "id": "S18",
+   "phase": "D",
+   "title": "Epic low-level design",
+   "kind": "skill",
+   "skill": "create-epic-lld",
+   "location": "create-epic-lld",
+   "needs": [
+    "S17",
+    "S13",
+    "S14"
+   ],
+   "passes": [
+    "Pass 1: LLD",
+    "Pass 2: pseudo-code"
+   ],
+   "done_check": "LLD issued per epic"
+  },
+  {
+   "id": "S19",
+   "phase": "D",
+   "title": "Sub-tasks",
+   "kind": "skill",
+   "skill": "create-subtasks",
+   "location": "create-subtasks",
+   "needs": [
+    "S18"
+   ],
+   "done_check": "Sub-task cards issued"
+  },
+  {
+   "id": "S20",
+   "phase": "D",
+   "title": "Test cases: core",
+   "kind": "skill",
+   "skill": "create-test-cases-core",
+   "location": "create-test-cases-core",
+   "needs": [
+    "S17"
+   ],
+   "done_check": "Test cases issued"
+  },
+  {
+   "id": "S21",
+   "phase": "D",
+   "title": "Test cases: functional",
+   "kind": "skill",
+   "skill": "create-test-cases-functional",
+   "location": "create-test-cases-functional",
+   "needs": [
+    "S17"
+   ],
+   "done_check": "Test cases issued"
+  },
+  {
+   "id": "S22",
+   "phase": "D",
+   "title": "Test cases: workflow",
+   "kind": "skill",
+   "skill": "create-test-cases-workflow",
+   "location": "create-test-cases-workflow",
+   "needs": [
+    "S17"
+   ],
+   "done_check": "Test cases issued"
+  },
+  {
+   "id": "S23",
+   "phase": "D",
+   "title": "Test cases: security",
+   "kind": "skill",
+   "skill": "create-test-cases-security",
+   "location": "create-test-cases-security",
+   "needs": [
+    "S13",
+    "S17"
+   ],
+   "done_check": "Test cases issued"
+  },
+  {
+   "id": "S24",
+   "phase": "D",
+   "title": "Test cases: OWASP web",
+   "kind": "skill",
+   "skill": "create-test-cases-owasp-web",
+   "location": "create-test-cases-owasp-web",
+   "needs": [
+    "S13",
+    "S17"
+   ],
+   "done_check": "Test cases issued"
+  },
+  {
+   "id": "S43",
+   "phase": "D",
+   "title": "Test cases: performance, load and accuracy benchmark (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-test-cases-performance",
+   "location": "create-test-cases-performance",
+   "needs": [
+    "S17"
+   ],
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S25",
+   "phase": "D",
+   "title": "Workflow coverage check",
+   "kind": "skill",
+   "skill": "check-workflow-coverage",
+   "location": "check-workflow-coverage",
+   "needs": [
+    "S17"
+   ],
+   "done_check": "Coverage report with no unexplained gaps"
+  },
+  {
+   "id": "S26",
+   "phase": "D",
+   "title": "Requirements traceability matrix",
+   "kind": "skill",
+   "skill": "maintain-rtm",
+   "location": "maintain-rtm",
+   "needs": [
+    "S17"
+   ],
+   "done_check": "RTM rows for every requirement"
+  },
+  {
+   "id": "S27",
+   "phase": "D",
+   "title": "Module completion plan",
+   "kind": "skill",
+   "skill": "plan-module-completion",
+   "location": "plan-module-completion",
+   "needs": [
+    "S19"
+   ],
+   "done_check": "Plan issued"
+  },
+  {
+   "id": "S28",
+   "phase": "E",
+   "title": "Sprint PRD from the LLD",
+   "kind": "skill",
+   "skill": "prd-from-lld",
+   "location": "prd-from-lld",
+   "needs": [
+    "S19"
+   ],
+   "repeatable": true,
+   "done_check": "Sprint PRD and tasks issued"
+  },
+  {
+   "id": "S29",
+   "phase": "E",
+   "title": "Develop from the LLD",
+   "kind": "skill",
+   "skill": "dev-from-lld",
+   "location": "dev-from-lld",
+   "needs": [
+    "S28"
+   ],
+   "repeatable": true,
+   "done_check": "Sprint stories built; tests green"
+  },
+  {
+   "id": "S30",
+   "phase": "E",
+   "title": "Run tests",
+   "kind": "skill",
+   "skill": "run-tests",
+   "location": "run-tests",
+   "needs": [
+    "S29"
+   ],
+   "repeatable": true,
+   "done_check": "Test run recorded with results"
+  },
+  {
+   "id": "S31",
+   "phase": "E",
+   "title": "HF fidelity check of the built screens",
+   "kind": "skill",
+   "skill": "check-hf-fidelity",
+   "location": "check-hf-fidelity",
+   "needs": [
+    "S12",
+    "S29"
+   ],
+   "repeatable": true,
+   "applies_to": [
+    "ui"
+   ],
+   "done_check": "All UX screens pass or carry an accepted decision"
+  },
+  {
+   "id": "S44",
+   "phase": "E",
+   "title": "Client SDK for the API: packaging, samples, versioning (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-sdk",
+   "location": "create-sdk",
+   "needs": [
+    "S40",
+    "S29"
+   ],
+   "applies_to": [
+    "sdk"
+   ],
+   "repeatable": true,
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S32",
+   "phase": "F",
+   "title": "Defect trend analysis",
+   "kind": "skill",
+   "skill": "analyse-defect-trends",
+   "location": "analyse-defect-trends",
+   "needs": [
+    "S30"
+   ],
+   "done_check": "Trend report issued"
+  },
+  {
+   "id": "S33",
+   "phase": "F",
+   "title": "Merge accepted fixes",
+   "kind": "skill",
+   "skill": "merge-accepted-fixes",
+   "location": "merge-accepted-fixes",
+   "needs": [
+    "S32"
+   ],
+   "done_check": "Accepted fixes merged; tests green"
+  },
+  {
+   "id": "S45",
+   "phase": "F",
+   "title": "Runbook: run locally, deploy, operate, recover (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-runbook",
+   "location": "create-runbook",
+   "needs": [
+    "S42"
+   ],
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S34",
+   "phase": "F",
+   "title": "Publish the releases site (a menu item of the documents site; run build_releases_site.py, then start-vercel.bat rebuild)",
+   "kind": "skill",
+   "skill": "publish-releases-site",
+   "location": "publish-releases-site",
+   "needs": [
+    "S30"
+   ],
+   "done_check": "Releases site built into <site>/Releases, start-vercel.bat rebuild deployed, the Releases item shows in the left menu; link noted"
+  },
+  {
+   "id": "S35",
+   "phase": "G",
+   "title": "Final Word FRD (stays last)",
+   "kind": "skill",
+   "skill": "frd-from-transcript-v2",
+   "location": "FRD-Template/frd-from-transcript-v2",
+   "needs": [
+    "S34"
+   ],
+   "done_check": "verify.py RESULT: PASS; Word file rendered"
+  },
+  {
+   "id": "S36",
+   "phase": "U",
+   "title": "Build prompt for a Claude Code session",
+   "kind": "skill",
+   "skill": "prompt-architect",
+   "location": "prompt-architect",
+   "needs": [],
+   "optional": true,
+   "repeatable": true,
+   "done_check": "Prompt delivered"
+  },
+  {
+   "id": "S46",
+   "phase": "U",
+   "title": "Project status report (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "create-status-report",
+   "location": "create-status-report",
+   "needs": [],
+   "optional": true,
+   "repeatable": true,
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S47",
+   "phase": "U",
+   "title": "Decision register and open points (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "maintain-decision-register",
+   "location": "maintain-decision-register",
+   "needs": [],
+   "optional": true,
+   "repeatable": true,
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S48",
+   "phase": "U",
+   "title": "Change requests: customer and internal registers (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "manage-change-requests",
+   "location": "manage-change-requests",
+   "needs": [],
+   "optional": true,
+   "repeatable": true,
+   "done_check": "To be defined"
+  },
+  {
+   "id": "S49",
+   "phase": "U",
+   "title": "Master index and master to-do (placeholder skill, content to be defined)",
+   "kind": "skill",
+   "skill": "maintain-master-index",
+   "location": "maintain-master-index",
+   "needs": [],
+   "optional": true,
+   "repeatable": true,
+   "done_check": "To be defined"
+  }
+ ]
+}

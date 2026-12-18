@@ -1,0 +1,244 @@
+{
+ "_note": "Settings of the documents site: the left menu and what each item shows. Copied to <project root>/site-menu.json by init_startstop.py. Edit title, subtitle, footer and brand; add or disable items. mode: site = a finished HTML site (needs its entry page); files = the allowed files of the folders, listed in the right panel; link = a link to something other scripts built. audience: internal = NOT published until approved is true (the owner decides at pipeline step S50).",
+ "title": "<Product> for <Client>",
+ "subtitle": "<Provider>: documents for review",
+ "footer": "Confidential: for <Client> and <Provider> only",
+ "brand": "#00646B",
+ "never_dirs": [
+  "testing-keys",
+  "keys",
+  "secrets",
+  "__pycache__",
+  ".git",
+  "node_modules",
+  "_build",
+  "wireframes-src",
+  "pseudo-code"
+ ],
+ "groups": [
+  {
+   "heading": "Design and releases",
+   "items": [
+    {
+     "id": "frd",
+     "title": "Feature list (FRD)",
+     "desc": "Features in plain language with a technical description, workflows, information architecture and the questions for the customer.",
+     "mode": "site",
+     "from": "docs/FRD",
+     "to": "FRD",
+     "link_title": "Open the FRD site",
+     "skip": [
+      "_work",
+      "archive",
+      "review"
+     ]
+    },
+    {
+     "id": "hld",
+     "title": "High-level design (HLD)",
+     "desc": "How the product is built and hosted: architecture, models, security, deployment and data.",
+     "mode": "site",
+     "from": "docs/HLD",
+     "to": "HLD",
+     "link_title": "Open the HLD site",
+     "skip": [
+      "archive",
+      "_work"
+     ]
+    },
+    {
+     "id": "releases",
+     "title": "Releases",
+     "desc": "Release plans, sprint papers, test results and defect reports of each release (built by build_releases_site.py).",
+     "mode": "link",
+     "links": [
+      {
+       "t": "Open the releases",
+       "h": "Releases/index.html"
+      }
+     ]
+    },
+    {
+     "id": "api",
+     "title": "API documentation (Swagger)",
+     "desc": "The APIs as generated from the code.",
+     "mode": "site",
+     "from": "docs/openapi",
+     "to": "openapi",
+     "link_title": "Open the API pages",
+     "skip": [
+      "archive"
+     ]
+    },
+    {
+     "id": "mockups",
+     "title": "High-fidelity mockups",
+     "desc": "Clickable screens with every state.",
+     "mode": "site",
+     "from": "docs/HF-Mockups/HighFidelity",
+     "to": "HighFidelity",
+     "link_title": "Open the mockups",
+     "skip": [
+      "archive"
+     ]
+    },
+    {
+     "id": "system-design",
+     "title": "System design (visual style)",
+     "desc": "Colours, type, spacing and components.",
+     "mode": "site",
+     "from": "docs/SystemDesign",
+     "to": "system-design",
+     "link_title": "Open the system guide",
+     "skip": [
+      "archive"
+     ]
+    },
+    {
+     "id": "estimation",
+     "title": "Estimation",
+     "desc": "Effort estimate.",
+     "mode": "site",
+     "from": "docs/Estimation",
+     "to": "Estimation",
+     "link_title": "Open the estimate",
+     "skip": [
+      "archive",
+      "build"
+     ],
+     "audience": "internal",
+     "approved": false
+    },
+    {
+     "id": "documents",
+     "title": "Delivery documents",
+     "desc": "Indexes, rules for the build, traceability and plan (built by build_documents_site.py).",
+     "mode": "link",
+     "links": [
+      {
+       "t": "Open the delivery documents",
+       "h": "Delivery/index.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Testing, design detail and status",
+   "items": [
+    {
+     "id": "customer-testing",
+     "title": "Customer testing",
+     "desc": "The steps a customer follows to test the service, the checklist (with the API address and body of every step), the helper script and the test reports.",
+     "mode": "files",
+     "from": [
+      "docs/customer-testing"
+     ],
+     "to": "Customer-Testing",
+     "extensions": [
+      ".html",
+      ".md",
+      ".xlsx",
+      ".py",
+      ".pdf"
+     ]
+    },
+    {
+     "id": "lld",
+     "title": "LLD (low-level designs)",
+     "desc": "The low-level design of each epic: what is built, where and how it is tested.",
+     "mode": "files",
+     "from": [
+      "docs/Epics/_work"
+     ],
+     "to": "LLD",
+     "extensions": [
+      ".html",
+      ".md"
+     ],
+     "only_prefix": "LLD-",
+     "group_by": "none"
+    },
+    {
+     "id": "modules",
+     "title": "Modules",
+     "desc": "Per module: epics, stories, sub-tasks, test cases, traceability and coverage.",
+     "mode": "files",
+     "from": [
+      "docs/modules"
+     ],
+     "to": "Modules",
+     "extensions": [
+      ".html",
+      ".md",
+      ".png",
+      ".svg"
+     ],
+     "group_by": "two"
+    },
+    {
+     "id": "reports",
+     "title": "Reports",
+     "desc": "Gap analysis, recommendations, picture checks, defect trends and security defect reports.",
+     "mode": "files",
+     "from": [
+      "docs/reports"
+     ],
+     "to": "Reports",
+     "extensions": [
+      ".html",
+      ".md"
+     ],
+     "audience": "internal",
+     "approved": false
+    },
+    {
+     "id": "project-structure",
+     "title": "Project structure",
+     "desc": "How the code is organised: folders, layers, rules and the check that enforces them.",
+     "mode": "files",
+     "from": [
+      "docs/ProjectStructure"
+     ],
+     "to": "ProjectStructure",
+     "extensions": [
+      ".html",
+      ".md"
+     ],
+     "skip": [
+      "archive"
+     ]
+    },
+    {
+     "id": "pipeline",
+     "title": "Pipeline status",
+     "desc": "Which epics are built, partly built or pending, and what is next.",
+     "mode": "files",
+     "from": [
+      "docs/Pipeline"
+     ],
+     "to": "Pipeline",
+     "extensions": [
+      ".html",
+      ".md"
+     ]
+    },
+    {
+     "id": "runbooks",
+     "title": "Runbooks",
+     "desc": "How to run, deploy, back up and restore.",
+     "mode": "files",
+     "from": [
+      "docs/runbook"
+     ],
+     "to": "Runbooks",
+     "extensions": [
+      ".html",
+      ".md"
+     ],
+     "enabled": false
+    }
+   ]
+  }
+ ]
+}

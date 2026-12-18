@@ -1,0 +1,7 @@
+{
+  "profile": "nextjs-fastapi",
+  "frontend": "frontend",
+  "backend": "backend",
+  "author": "Project team",
+  "layerNames": ["base", "technical", "domain", "application core"]
+}

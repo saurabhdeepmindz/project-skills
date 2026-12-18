@@ -1,0 +1,2 @@
+/* Acme sample: the generic --wf-* look, with a green accent - a project maps these to its own design system. */
+:root{--wf-accent:#2E7D5B;--wf-accent-tint:#E7F3EE;--wf-primary:#1F4E3D;--wf-nav-bg:#1F4E3D;--wf-heading:#1F4E3D;--wf-marker:#1F4E3D}

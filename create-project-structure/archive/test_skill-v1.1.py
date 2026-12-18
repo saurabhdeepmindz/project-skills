@@ -1,0 +1,132 @@
+"""
+test_skill.py - tests of the generic skill create-project-structure.
+
+Run:  python -I test_skill.py
+Optional, on a real project:  python -I test_skill.py --project <folder that holds the frontend and backend folders>
+      (read-only: runs the two checkers with the project's own configuration and expects 0 violations)
+
+Cases: (1) no client name inside the skill; (2) a blank sample project gets the checkers, the configuration and the npm scripts, and items
+made by the skill pass the checkers; (3) a request that breaks a rule is refused with the rule number and nothing is written; (4) the checkers
+name a broken rule; (5) nothing that exists is overwritten.
+"""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[1]
+INIT = SKILL / "scripts" / "init_structure.py"
+NEW = SKILL / "scripts" / "new_item.py"
+PROJECT = None
+
+
+def py(script: Path, *args: str):
+    return subprocess.run([sys.executable, "-I", str(script), *args], capture_output=True, text=True, encoding="utf-8")
+
+
+def blank_project(root: Path) -> None:
+    (root / "frontend/src/features").mkdir(parents=True)
+    (root / "backend/libs/common/src").mkdir(parents=True)
+    (root / "backend/libs/common/src/index.ts").write_text("export {};\n", encoding="utf-8")
+    (root / "backend/libs/common/src/module.ts").write_text("export {};\n", encoding="utf-8")
+    (root / "backend/apps/main-api/src/controllers").mkdir(parents=True)
+    (root / "frontend/package.json").write_text(json.dumps({"scripts": {"lint": "eslint ."}}, indent=2), encoding="utf-8")
+    (root / "backend/package.json").write_text(json.dumps({"scripts": {"lint": "eslint ."}}, indent=2), encoding="utf-8")
+    (root / ".gitignore").write_text("node_modules/\ndist/\n.next/\n.env\n.env.*\n*.tsbuildinfo\n__pycache__/\n.pytest_cache/\nstorybook-static/\ntest-results/\n", encoding="utf-8")
+
+
+class NoClientName(unittest.TestCase):
+    def test_the_skill_names_no_client_or_project(self):
+        import re
+
+        banned = [r"\b" + "I" + "PL" + r"\b", "Deep" + "mindz", "Indian " + "Potash", r"\b" + "A" + "MS" + r"\b", "ams-" + "apis", "saur" + "abh"]
+        hits = []
+        for f in SKILL.rglob("*"):
+            if f.is_file() and f.suffix in {".py", ".md", ".json", ".mjs", ".js", ".mts"} and "archive" not in f.parts and f.name != "test_skill.py":
+                text = f.read_text(encoding="utf-8", errors="ignore")
+                hits += [f"{f.relative_to(SKILL)}: {b}" for b in banned if re.search(b, text, flags=re.I if b[0] != "\\" else 0)]
+        self.assertEqual(hits, [])
+
+
+class Blank(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "proj"
+        blank_project(self.root)
+        self.init = py(INIT, "--root", str(self.root))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_init_installs_checkers_config_and_scripts(self):
+        self.assertIn("RESULT: PASS", self.init.stdout, self.init.stdout + self.init.stderr)
+        for rel in ["frontend/scripts/check-structure.mjs", "frontend/structure.config.json", "frontend/structure-allowlist.json", "backend/scripts/check-structure.js", "backend/structure.config.json", "backend/structure-allowlist.json", "structure.profile.json"]:
+            self.assertTrue((self.root / rel).exists(), rel)
+        fe = json.loads((self.root / "frontend/package.json").read_text(encoding="utf-8"))
+        self.assertIn("lint:structure", fe["scripts"])
+        self.assertIn("check-structure", fe["scripts"]["lint"])
+
+    def test_init_never_overwrites_an_edited_config(self):
+        cfg = self.root / "frontend/structure.config.json"
+        cfg.write_text('{"edited": true}\n', encoding="utf-8")
+        again = py(INIT, "--root", str(self.root))
+        self.assertIn("kept", again.stdout)
+        self.assertIn("edited", cfg.read_text(encoding="utf-8"))
+
+    def test_items_made_by_the_skill_pass_the_checkers(self):
+        for args in [("feature", "orders"), ("component", "OrderForm", "--feature", "orders"), ("component", "Chip", "--area", "ui"), ("lib", "billing", "--layer", "2"), ("controller", "invoices", "--app", "main-api", "--module", "billing")]:
+            r = py(NEW, "--root", str(self.root), *args)
+            self.assertIn("RESULT: PASS", r.stdout, " ".join(args) + "\n" + r.stdout + r.stderr)
+        self.assertTrue((self.root / "frontend/src/features/orders/components/OrderForm/index.ts").exists())
+        self.assertTrue((self.root / "backend/libs/billing/src/index.ts").exists())
+        self.assertIn("billing", (self.root / "backend/structure.config.json").read_text(encoding="utf-8"))
+
+    def test_a_request_that_breaks_a_rule_is_refused_with_the_rule(self):
+        py(NEW, "--root", str(self.root), "feature", "orders")
+        r = py(NEW, "--root", str(self.root), "component", "order-form", "--feature", "orders")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("F4", r.stdout + r.stderr)
+        self.assertFalse((self.root / "frontend/src/features/orders/components/order-form").exists())
+        r = py(NEW, "--root", str(self.root), "lib", "billing")
+        self.assertIn("B3", r.stdout + r.stderr)
+
+    def test_nothing_that_exists_is_overwritten(self):
+        py(NEW, "--root", str(self.root), "feature", "orders")
+        r = py(NEW, "--root", str(self.root), "feature", "orders")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("exists", (r.stdout + r.stderr).lower())
+
+    def test_the_checkers_name_a_broken_rule(self):
+        py(NEW, "--root", str(self.root), "feature", "orders")
+        (self.root / "frontend/src/features/orders/components/Loose.tsx").write_text("export const L = 1;\n", encoding="utf-8")
+        (self.root / "backend/apps/main-api/src/controllers/helper.ts").write_text("export {};\n", encoding="utf-8")
+        fe = subprocess.run(["node", str(self.root / "frontend/scripts/check-structure.mjs"), str(self.root / "frontend")], capture_output=True, text=True, encoding="utf-8")
+        be = subprocess.run(["node", str(self.root / "backend/scripts/check-structure.js"), str(self.root / "backend")], capture_output=True, text=True, encoding="utf-8")
+        self.assertNotEqual(fe.returncode, 0)
+        self.assertIn("F2", fe.stderr)
+        self.assertNotEqual(be.returncode, 0)
+        self.assertIn("B9", be.stderr)
+
+
+class RealProject(unittest.TestCase):
+    def setUp(self):
+        if not PROJECT:
+            self.skipTest("pass --project <folder> to run the read-only check on a real project")
+
+    def test_the_checkers_pass_with_the_projects_own_configuration(self):
+        root = Path(PROJECT)
+        fe = subprocess.run(["node", str(SKILL / "scripts/check-structure.mjs"), str(root / "frontend")], capture_output=True, text=True, encoding="utf-8")
+        be = subprocess.run(["node", str(SKILL / "scripts/check-structure.js"), str(root / "backend")], capture_output=True, text=True, encoding="utf-8")
+        print("\nfront end:", fe.stdout.splitlines()[0] if fe.stdout else fe.stderr, "\nback end:", be.stdout.splitlines()[0] if be.stdout else be.stderr)
+        self.assertEqual(fe.returncode, 0, fe.stderr)
+        self.assertEqual(be.returncode, 0, be.stderr)
+
+
+if __name__ == "__main__":
+    if "--project" in sys.argv:
+        i = sys.argv.index("--project")
+        PROJECT = sys.argv[i + 1]
+        del sys.argv[i : i + 2]
+    unittest.main(verbosity=2)

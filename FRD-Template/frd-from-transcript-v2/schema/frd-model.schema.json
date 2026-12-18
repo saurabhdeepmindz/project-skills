@@ -1,0 +1,1276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "frd-model.schema.json",
+  "title": "FRD master model",
+  "description": "Single source of truth for a Functional Requirements Document built from meeting transcripts. The .docx and .html are renderings of this file. Nothing is deleted from it: requirements, definitions and open issues are superseded and logged.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "meta",
+    "sessions",
+    "history",
+    "intro",
+    "definitions",
+    "sections",
+    "open_issues"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "1.1 adds structure"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "project",
+        "module",
+        "author",
+        "version",
+        "status",
+        "date"
+      ],
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "Cover title, e.g. 'Acme'"
+        },
+        "module": {
+          "type": "string",
+          "description": "Short module name used in the header"
+        },
+        "module_long": {
+          "type": "string",
+          "description": "Cover subtitle"
+        },
+        "system": {
+          "type": "string",
+          "description": "Platform name (vendor / client)"
+        },
+        "client": {
+          "type": "string"
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "layman": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render X.2 Layman Description subsections"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "For Review",
+            "Final"
+          ]
+        },
+        "date": {
+          "type": "string"
+        },
+        "jargon_terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Domain abbreviations that must not appear in layman text"
+        }
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date / duration as shown in the Source Sessions table"
+          },
+          "source": {
+            "type": "string"
+          },
+          "speakers": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "crop_boxes": {
+            "type": "object",
+            "description": "Crop boxes that worked for this session's layout, keyed by board"
+          },
+          "languages": {
+            "type": "string",
+            "description": "Languages spoken, e.g. 'english', 'hindi+english'; drives the bilingual reading rules"
+          },
+          "meeting_date": {
+            "type": "string",
+            "description": "Date of the ORIGINAL meeting the content comes from (not the capture date), e.g. '1 Oct 2026'; shown in the per-section Source line and Appendix B"
+          },
+          "span": {
+            "type": "string",
+            "description": "Portion of the recording covered, e.g. '17:30-31:00 of 55:46'"
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "version",
+          "date",
+          "author",
+          "summary"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "intro": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "scope"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Blue analyst notes under Purpose"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Scope bullets; updated every run"
+        },
+        "source_note": {
+          "type": "string",
+          "description": "Blue note under the Source Sessions table"
+        },
+        "definitions_note": {
+          "type": "string"
+        }
+      }
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "term",
+          "meaning"
+        ],
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "black",
+              "blue"
+            ]
+          },
+          "revisions": {
+            "$ref": "#/$defs/definitionRevisions"
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "no",
+          "title",
+          "overview",
+          "requirements"
+        ],
+        "properties": {
+          "no": {
+            "type": "integer",
+            "minimum": 3,
+            "description": "1 and 2 are Introduction and Definitions"
+          },
+          "fr_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^FR-[0-9]{3}$"
+            },
+            "description": "Families in the heading, e.g. ['FR-002','FR-003']"
+          },
+          "title": {
+            "type": "string"
+          },
+          "overview": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/block"
+            },
+            "description": "X.1 Overview paragraphs; carry the reasoning"
+          },
+          "figures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/figure"
+            },
+            "description": "Placed after the overview"
+          },
+          "layman": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/layman"
+            },
+            "description": "X.2 - one block per capability"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/requirement"
+            },
+            "description": "X.3"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/table"
+            },
+            "description": "X.4+ reference tables"
+          },
+          "amendments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "session",
+                "text"
+              ],
+              "properties": {
+                "session": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Unnumbered 'Amendments from Session NN' subsections"
+          }
+        }
+      }
+    },
+    "open_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "description",
+          "session"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^OI-[0-9]{3}$"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "High",
+              "Medium",
+              "Low",
+              "Decision"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "default": "open"
+          },
+          "resolved_in": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "bears_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "action_items": {
+      "type": "array",
+      "description": "Tasks people committed to; rendered as Appendix C; never deleted",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "task",
+          "owner",
+          "session"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^AI-[0-9]{3}$"
+          },
+          "task": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The person who committed, using the document's owner labels"
+          },
+          "session": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done"
+            ],
+            "default": "open"
+          },
+          "closed_in": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "reference_docs": {
+      "type": "array",
+      "description": "Other documents loaded as a hidden checklist (requirement sheet, HLD-based FRD). Not rendered.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "reference_frs": {
+      "type": "array",
+      "description": "Requirements of the reference documents. Not rendered; linked from requirements via related_refs.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "doc",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "doc": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "description": "v1.5 functional view - see reference/workflows.md",
+      "properties": {
+        "bands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "stated",
+                  "analyst",
+                  "indicative",
+                  "depends",
+                  "differs"
+                ]
+              },
+              "session": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ts": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "string"
+              },
+              "oi": {
+                "type": "string"
+              },
+              "revisions": {
+                "type": "array"
+              }
+            },
+            "description": "name, type (user/internal/system/external), notes, usage"
+          }
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "stated",
+                  "analyst",
+                  "indicative",
+                  "depends",
+                  "differs"
+                ]
+              },
+              "session": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ts": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "string"
+              },
+              "oi": {
+                "type": "string"
+              },
+              "revisions": {
+                "type": "array"
+              }
+            },
+            "description": "name, band, purpose, scope"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "stated",
+                  "analyst",
+                  "indicative",
+                  "depends",
+                  "differs"
+                ]
+              },
+              "session": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ts": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "string"
+              },
+              "oi": {
+                "type": "string"
+              },
+              "revisions": {
+                "type": "array"
+              }
+            },
+            "description": "module, name, text, fr_ids[], group"
+          }
+        },
+        "workflows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "stated",
+                  "analyst",
+                  "indicative",
+                  "depends",
+                  "differs"
+                ]
+              },
+              "session": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ts": {
+                "type": "string"
+              },
+              "source_ref": {
+                "type": "string"
+              },
+              "oi": {
+                "type": "string"
+              },
+              "revisions": {
+                "type": "array"
+              }
+            },
+            "description": "kind module|integrated, module, title, description, scenario, trigger, preconditions, outcome, actors[], features[], fr_ids[], uses[], lanes[{id,label,kind}], steps[{id,col,lane,kind,text,refs,next[{to,label,dashed}],dashed}], main_path[], alternatives[{text,ref}], examples[{title,rows}], notes[]; ia_group, relation, screens, page (v1.15.2, IA-based workflows)"
+          }
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "meaning": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "external_systems": {
+          "type": "array"
+        },
+        "workflow_pages": {
+          "type": "object",
+          "properties": {
+            "base_url": {
+              "type": "string"
+            },
+            "pages": {
+              "type": "object"
+            }
+          }
+        },
+        "visuals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^V\\d{2,}$"
+              },
+              "kind": {
+                "enum": [
+                  "landscape",
+                  "concept",
+                  "ecosystem",
+                  "statechart",
+                  "ia"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string",
+                "description": "actor id (kind ia)"
+              },
+              "status": {
+                "enum": [
+                  "stated",
+                  "analyst",
+                  "indicative",
+                  "depends",
+                  "differs"
+                ]
+              },
+              "fr_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "page": {
+                "type": "string"
+              },
+              "spec": {
+                "type": "object",
+                "description": "drawing data - shapes in reference/visuals.md"
+              },
+              "revisions": {
+                "type": "array"
+              }
+            },
+            "description": "; IA register fields (v1.15.2): ia_label, roles_text, overview, landing, screens_text, page_url, menus, url"
+          }
+        },
+        "visual_pages": {
+          "type": "object",
+          "properties": {
+            "base_url": {
+              "type": "string"
+            },
+            "frd_url": {
+              "type": "string"
+            }
+          }
+        },
+        "wireframes": {
+          "type": "array",
+          "description": "v1.14: one item per screen, drawn after the Information Architecture (render_wireframes.py).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^WF-\\d{2,}$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "screen",
+                  "gap",
+                  "outside"
+                ]
+              },
+              "module": {
+                "type": "string"
+              },
+              "ia": {
+                "type": "array",
+                "description": "IA screens covered: [visual id or *, screen name | #login | #dashboard]",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "access": {
+                "type": "object",
+                "description": "actor id -> Full | View | Approve | Edit",
+                "additionalProperties": {
+                  "enum": [
+                    "Full",
+                    "View",
+                    "Approve",
+                    "Edit"
+                  ]
+                }
+              },
+              "access_stated": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "existing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "fr_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "batch": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "after": {
+                "type": "array",
+                "description": "gap wireframes: [visual id, menu group] they follow"
+              },
+              "note": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "stated",
+                  "analyst",
+                  "indicative",
+                  "depends",
+                  "differs"
+                ]
+              },
+              "page": {
+                "type": "string"
+              },
+              "spec": {
+                "type": "object",
+                "description": "group, headline, intro, url, device, items[{n,label,ref,control,description,tone,query{text,ref},proposal}], missing{states,detail,most}, functions"
+              }
+            }
+          }
+        },
+        "customer_queries": {
+          "type": "array",
+          "description": "v1.14: questions for the customer raised while drawing wireframes.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "wf",
+              "area",
+              "question",
+              "assumption"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^CQ-\\d{2,}$"
+              },
+              "wf": {
+                "type": "string"
+              },
+              "area": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "assumption": {
+                "type": "string"
+              },
+              "oi": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "answered"
+                ]
+              },
+              "answer": {
+                "type": "string"
+              },
+              "answered_in": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "wireframe_pages": {
+          "type": "object",
+          "description": "v1.14: base_url, src (project kit folder), design_system{src,css,bundle,ns,copy}, product{name,sub,host,logo}, group_icons, chips, footer"
+        },
+        "ia_workflows": {
+          "type": "object",
+          "description": "v1.15.2: Information Architecture-based workflows. index_url; groups[{id, title, url, note?, shared[{id, title, see (workflow id), screens, page}]}]. Workflows join a group with ia_group, relation, screens, page.",
+          "properties": {
+            "index_url": {
+              "type": "string"
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "title"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "shared": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "client_queries": {
+      "type": "array",
+      "description": "v1.15 - questions for the customer, printed as 'Queries for <client> (Clarifications Needed)' after Open Issues. Never deleted; answered queries keep the answer.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "suggestion",
+          "source",
+          "session"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Q-001.."
+          },
+          "question": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string",
+            "description": "The suggestion / assumption the FRD is written on until answered (rendered blue)"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the query comes from: SOW §15, Add. 04 D-01, wireframe S32 ..."
+          },
+          "module": {
+            "type": "string"
+          },
+          "fr_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "oi": {
+            "type": "string"
+          },
+          "needed_by": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "answered"
+            ]
+          },
+          "answer": {
+            "type": "string"
+          },
+          "answered_in": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "body",
+            "note",
+            "bullet"
+          ],
+          "default": "body"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "required": [
+        "id",
+        "caption"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "e.g. '3.1a' - section.subsection + letter"
+        },
+        "file": {
+          "type": "string",
+          "description": "Path relative to the master's folder (img/fig_3_1a.png)"
+        },
+        "data_uri": {
+          "type": "string",
+          "description": "Alternative to file: data:image/png;base64,..."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Without the 'Figure X.Ya - ' prefix; describes what the board shows"
+        },
+        "width_emu": {
+          "type": "integer",
+          "default": 5943600,
+          "description": "5943600 full, 5257800 half, 3200400 phone"
+        },
+        "session": {
+          "type": "string"
+        },
+        "source_frame": {
+          "type": "string"
+        },
+        "crop_box": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    "layman": {
+      "type": "object",
+      "required": [
+        "explanation",
+        "example"
+      ],
+      "properties": {
+        "lead": {
+          "type": "string",
+          "description": "Bold lead-in naming the capability, ending ' - '; add (FR-00N.n) when names collide"
+        },
+        "explanation": {
+          "type": "string",
+          "description": "~700-850 chars, everyday language, says why"
+        },
+        "example": {
+          "type": "string",
+          "description": "~350-450 chars, real numbers/names/sequence"
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^FR-[0-9]{3}\\.[0-9]+$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Current wording (always the latest)"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "black",
+            "blue"
+          ],
+          "default": "black",
+          "description": "blue = analyst-derived"
+        },
+        "session": {
+          "type": "string"
+        },
+        "ts": {
+          "type": "string",
+          "description": "Transcript timestamp(s) cited"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "session",
+              "version",
+              "previous",
+              "new",
+              "reason"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "override",
+                  "revert",
+                  "rejected-alternative"
+                ]
+              },
+              "session": {
+                "type": "string"
+              },
+              "ts": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "previous": {
+                "type": "string"
+              },
+              "new": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reverts_to": {
+                "type": "string",
+                "description": "Session whose wording was restored (type=revert)"
+              }
+            }
+          }
+        },
+        "source_text": {
+          "type": "string",
+          "description": "Romanised original wording when the requirement was stated in another language and the rendering matters, e.g. 'Hindi: PO number location ke saath mapped hoga'"
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": [
+        "title",
+        "headers",
+        "rows",
+        "widths",
+        "col_styles"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Without the 'X.n ' prefix"
+        },
+        "note": {
+          "type": "string",
+          "description": "Blue note before the table (what the screen is for)"
+        },
+        "after_note": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "widths": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "twips, must sum to 10080"
+        },
+        "col_styles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "black",
+              "blue"
+            ]
+          }
+        }
+      }
+    },
+    "definitionRevisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "session",
+          "version",
+          "previous",
+          "new",
+          "reason"
+        ],
+        "properties": {
+          "session": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "previous": {
+            "type": "string"
+          },
+          "new": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

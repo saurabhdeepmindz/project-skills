@@ -1,0 +1,19 @@
+{
+ "todo": [
+  {"Source / item": "R-D5", "Source — what it means": "R-D5 = Report Viewer review decision 5: export permission.",
+   "Item": "Export permission in the role screen", "Action needed": "ADM role screen: add the 'Export reports' permission; log every export.",
+   "Action Description-Layman": "Let the IT team switch report exports on or off per role, and record every export.",
+   "Artifacts affected": "Admin role screen (wireframe and HF); FRD", "Category": "Design", "Priority": "Must have", "Owner": "<name>", "Target": "With the Admin update"}
+ ],
+ "close": [{"ID": "T-001", "Closed on": "05-Dec-2026", "Notes": "Answered in the team review; applied in the HF set."}],
+ "change_log": [
+  {"Raised by": "Customer team / vendor", "Change": "Report Viewer review answered (R-D1–R-D7) and HF screens built",
+   "Decision / detail": "R-D1 menu; R-D5 export permission ...", "Effort impact": "To assess", "Commercial impact": "To assess", "Schedule impact": "None",
+   "IAs affected": "10", "Artifacts changed": "10-Report-Viewer HF pages; Login landing"}
+ ],
+ "rtm": [
+  {"RTM ID": "RTM-RPT-006", "Requirement / screen": "Report hub", "Type": "Screen", "Priority": "Must have", "Source section": "5.6", "Screen #": "#39",
+   "Source": "Report Viewer IA", "Addendum item": "R-D6", "IA module › submodule": "Reports", "Wireframe": "S39", "HF ID": "RPT-39", "HF file": "HF-RPT-39-report-hub.html", "Planned sprint": "Sprint 6"}
+ ],
+ "glossary": [["R-Dx / R-Gx", "Decision / gap in the Report Viewer wireframe review", "R-D5 export permission"]]
+}
