@@ -1,0 +1,18 @@
+{
+  "hld": "docs/HLD/HLD-v1.md",
+  "note": "Example for Next.js + NestJS + ObjectionJS/Knex + PostgreSQL. Write your project's map from ITS HLD technology stack; drop and add rules to match.",
+  "rules": [
+    {"id": "server-data", "library": "@tanstack/react-query", "files": "(^|/)features/[^/]+/hooks/[^/]+\\.tsx?$", "when": "/services/", "require": "from '@tanstack/react-query'", "why": "a hook that reads or writes server data uses the server-data library of the HLD"},
+    {"id": "client-state", "library": "zustand", "files": "(^|/)store/[^/]+\\.tsx?$|\\.store\\.tsx?$", "require": "from 'zustand", "why": "client state uses the state library of the HLD, not a hand-made store"},
+    {"id": "no-hand-made-store", "files": "(^|/)src/.*\\.tsx?$", "forbid": "\\buseSyncExternalStore\\b", "why": "no hand-made subscription store"},
+    {"id": "form-schema", "library": "zod", "files": "(^|/)features/[^/]+/schemas/[^/]+\\.ts$", "require": "from 'zod'", "why": "form schemas use the validation library of the HLD"},
+    {"id": "forms", "library": "react-hook-form", "files": "\\.tsx$", "exclude": "\\.(spec|test|stories)\\.tsx$", "when": "<form\\b", "require": "from 'react-hook-form'", "why": "forms use the form library of the HLD"},
+    {"id": "orm", "library": "objection", "files": "(^|/)models/[^/]+\\.model\\.ts$", "exclude": "base\\.model\\.ts$", "require": "from 'objection'|extends BaseModel", "why": "models use the ORM of the HLD"},
+    {"id": "real-repository", "files": "(^|/)repositories/[^/]+/in-memory\\.fakes\\.ts$", "sibling": "database.ts", "why": "a repository has a database implementation, not only a fake"},
+    {"id": "startable-app", "files": "(^|/)apps/[^/]+/src/main\\.ts$", "require": "NestFactory|SecureBootstrap|createApplicationContext|CommandFactory", "why": "every app has a real start-up"}
+  ],
+  "manifests": {
+    "source-code/frontend/package.json": ["@tanstack/react-query", "zustand", "react-hook-form", "zod", "tailwindcss"],
+    "source-code/backend/package.json": ["objection", "knex", "pg", "class-validator"]
+  }
+}

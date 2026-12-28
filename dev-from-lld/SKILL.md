@@ -3,7 +3,7 @@ name: dev-from-lld
 description: Story-driven replacement of the generic /dev command. Picks the next task from sprints/vN/TASKS.md, writes the named test cases first (TDD), elaborates the copied pseudo-code, saves test results and screenshots with the sprint and release (docs/releases/R<n>/sprints/S<nn>/test-results), re-runs all earlier sprints and releases as regression, runs the security scan, and keeps the LLD in step with the code (living LLD). Client-agnostic. Version 1.5 (27 Nov 2026: a defined security gate with the secure coding baseline controls and their security tests, test data seeding, security results folder, defect handling; v1.4 in archive/, which also holds v1.0 and v1.1). The earlier title said v1.4 while this description said 1.2; both now say 1.5.
 ---
 
-# dev-from-lld (v1.13)
+# dev-from-lld (v1.14)
 
 Use as `/dev`. One task per run. Do not call the generic `dev` skill; follow this file.
 
@@ -114,3 +114,9 @@ The task of a screen is done only when: the page header says `@hf HF-<screen>.ht
 
 ## Delivery status page is kept current (added 28 Dec 2026)
 If `docs/Pipeline/delivery-status.json` exists, the page does **not** update by itself during a sprint (only `pipeline.py` tracker changes rebuild it). Run `create-delivery-status/scripts/delivery_status.py --root <docs root>` with the `order`, `title` and `audience` of that file **after every task is ticked, after the closing regression and after the release gate**, and commit `docs/Pipeline/DELIVERY-STATUS.md` and `.html` with that step's commit. A step is not closed while the page does not show it. The page has a **Code on GitHub (Yes/No)** column read from git: name the story or sub-task (`US-...`, `ST-...`) in every code commit, and after every push run the script again, then commit and push the two files.
+
+## HLD libraries and a real database before a task closes (added v1.14)
+- Use the libraries of the LLD section "3a. Libraries from the HLD". Never hand-make what one of them does, and never swap one for another without the owner's decision.
+- The closing task of a sprint runs `create-epic-lld/scripts/check_stack.py --root <project> --files <source folder> --manifests` (full path) and shows the banner `/dev checkpoint: HLD STACK CHECKED`. A failure in a file the sprint added or changed keeps the sprint open. Older failures are listed as defects, not hidden.
+- A story that keeps data is closed only when its migrations run up and down and its integration tests pass on a real database engine. If no engine can be started, write `DATABASE: NOT CHECKED` and leave the task open. Tests on fakes alone do not close it.
+- The same closing task starts each app of the sprint once and calls its health check.

@@ -50,7 +50,7 @@ Everything is linked by an RTM (requirements traceability matrix), so any requir
 |---|---|
 | `create-epics` | Creates EPICs from the FRD, HF screens, IA workflows and HLD. |
 | `create-user-stories` | Creates user stories for one epic, with a frontend / backend / integration split and one interface contract per API call. |
-| `create-epic-lld` | Creates the Low-Level Design of one epic: slices per story, class and method inventory, build order, test plan, pseudo-code. |
+| `create-epic-lld` | Creates the Low-Level Design of one epic: slices per story, class and method inventory, build order, test plan, pseudo-code. Binds the pseudo-code to the HLD libraries and plans the real database and app start-up (`check_stack.py`). |
 | `create-subtasks` | Creates the sub-task document of one story: one card per sub-task ID, test-first work order. |
 | `plan-module-completion` | Keeps a module checklist; a module is complete only when its dependencies are built and hand-overs are tested. |
 | `check-workflow-coverage` | Checks every workflow step is covered by an epic, story, LLD method, sub-task and test. Read-only. |

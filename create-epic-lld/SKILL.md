@@ -3,7 +3,7 @@ name: create-epic-lld
 description: Create the Low-Level Design (LLD) of one EPIC as one HTML-first document (Markdown source) with slices per story, class and method inventory, sub-task ID reservation, contract ownership, an Integration and Dependencies section, build order and test plan, and later the pseudo-code files. Works for any <CLIENT> project that went through create-epics and create-user-stories. Version 1.2 (27 Nov 2026: OWASP control table per epic (section 7a), reuse of the platform security classes, `@owasp` tag in pseudo-code, test plan by type, `check_owasp.py`, defect-fix marks; v1.1 in archive/). Earlier: 1.0 pilot 24 Nov 2026; 1.1 high-fidelity design 26 Nov 2026.
 ---
 
-# create-epic-lld (v1.5)
+# create-epic-lld (v1.6)
 
 Pipeline: `FRD -> EPICS -> USER STORIES -> LLD (+ pseudo-code) -> SUB-TASKS -> sprint plan`.
 This skill does **not** replace `/create-lld` or `FINAL-SKILL-06`; it borrows their slice idea and diagrams and adds the epic-level rules below. Do not edit those files.
@@ -120,3 +120,20 @@ Each front-end slice lists its HF screens and states, the ported stylesheet it u
 - Read the screen references in every line form the LLD uses: a "HF screens and states" line, a "High-fidelity screens" line, or a table with Screen id / Screen / States to build. Take the real state keys from the HF page (`data-states`), so the UX ids match the pages.
 - A security criterion proved in one story but built in another is written as "also proved here, built in another card" and cites the card; it is not repeated as new work.
 - Thin steps (a step that only says "call the service") are a defect: each step names the check, the data it reads and the error it returns.
+
+## Libraries of the HLD (added v1.6): never ask to be told
+The technology stack of the HLD is binding on the LLD and on the pseudo-code, without any mention in the prompt.
+
+1. **Read the stack first.** Before pass 1, read every row of the HLD technology stack (layer map and supporting libraries), for the presentation layer and the back end.
+2. **Stack map.** If `docs/foundation/stack-map.json` does not exist, write it from the HLD (start from `templates/stack-map.example.json`, keep only what the HLD names, add a rule for every other library of the HLD that has a recognisable file). When the HLD changes, change the map in the same piece of work.
+3. **LLD section "3a. Libraries from the HLD".** A table: concern, library and version, the classes or files of this epic that use it, and the foundation sub-task that installs and configures it if it is not yet in the project. A library of the HLD that this epic has no use for is listed as not used here. A wish to use something else is an open point for the owner; never substitute silently.
+4. **Pseudo-code uses the library.** Each file carries the real `import` lines of its libraries and the library's own shape (for example a query or mutation hook, a state-library store, a form-library form with a schema, an ORM model), with `// TODO:` steps inside. A plain class with a hand-made listener list, loader or validator where the HLD names a library is a defect of the design.
+5. **Check.** `python -I scripts/check_stack.py --root <project> --files docs/modules/<MODULE>/lld/<EPIC>/pseudo-code --lld <latest LLD md>` must print RESULT: PASS before the pseudo-code is shared. Read the per-rule file counts: a rule that should have matched and shows 0 means the map or the file layout is wrong.
+
+## Data access, database and start-up (added v1.6): part of every epic that keeps data
+Fakes are for unit tests. They are never the only implementation. The LLD of such an epic has, without being asked:
+- the database engine, ORM or query builder and migration tool of the HLD, named in section 3a;
+- per table: the **migration** (with a real timestamp name, up and down), the **model**, and the **repository with a database implementation** beside any in-memory fake;
+- the **module wiring** that provides the database implementation at run time, and the **app start-up** (`main.ts` or equivalent) that boots it, with its settings and a health check. If the platform does not have a database connection or a startable app yet, these are the **first sub-tasks of the foundation list**;
+- **integration tests on a real database engine** (a local container), including one that proves a tenant or owner cannot read another's rows where the data is scoped, and the seed data the tests and a local run need;
+- a slice file table that lists all of the above with sub-task IDs, so that the sprint plan cannot leave them out.
