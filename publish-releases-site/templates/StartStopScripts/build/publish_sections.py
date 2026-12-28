@@ -60,6 +60,28 @@ def render_md(text, title):
             f"<title>{html.escape(title)}</title><style>{CSS}</style></head><body><main>{body}</main></body></html>\n")
 
 
+def skipped(name, patterns):
+    """v1.5: an entry of "skip" is a name or a pattern (for example "DECISIONS*", "*.bak"); a plain name still matches itself."""
+    import fnmatch
+    return any(fnmatch.fnmatch(name, p) for p in patterns)
+
+
+def add_redirect(item, entry):
+    """v1.5: with trailingSlash false, /Section serves the section's index page from the site root and its relative links break.
+    Every published site section therefore gets a redirect /Section -> /Section/<entry>, merged into the site's vercel.json."""
+    import json
+    path = os.path.join(ROOT, SITE, "vercel.json")
+    if not os.path.isfile(path):
+        return
+    cfg = json.load(open(path, encoding="utf-8"))
+    src, dst = "/" + item["to"].strip("/"), "/" + item["to"].strip("/") + "/" + entry
+    reds = [r for r in cfg.get("redirects", []) if r.get("source") != src]
+    reds.append({"source": src, "destination": dst, "permanent": False})
+    cfg["redirects"] = reds
+    json.dump(cfg, open(path, "w", encoding="utf-8"), indent=2)
+    open(path, "a", encoding="utf-8").write("\n")
+
+
 def check_secret(path, text):
     if SECRET.search(text):
         sys.exit(f"STOP: {path} looks like it holds a key or a private key. The run stops here, the landing page is not rewritten and the rebuild fails, so nothing is deployed. Remove the key from the document and run again.")
@@ -75,11 +97,12 @@ def copy_site(item):
     if os.path.isdir(dst):
         shutil.rmtree(dst)
     skip, suf = set(item.get("skip", [])) | NEVER_DIRS, tuple(item.get("skip_suffix", [".pyc", ".master.json"]))
-    shutil.copytree(src, dst, ignore=lambda d, names: [n for n in names if n in skip or n.endswith(suf) or n in NEVER_NAMES])
+    shutil.copytree(src, dst, ignore=lambda d, names: [n for n in names if skipped(n, skip) or n.endswith(suf) or n in NEVER_NAMES])
     for d, _, names in os.walk(dst):
         for n in names:
             if n.endswith((".html", ".md", ".txt")):
                 check_secret(os.path.join(d, n), open(os.path.join(d, n), encoding="utf-8", errors="replace").read())
+    add_redirect(item, entry)
     links = [{"t": item.get("link_title", "Open " + item["title"]), "h": f'{item["to"]}/{entry}'}]
     links += [{"t": x["t"], "h": f'{item["to"]}/{x["h"]}'} for x in item.get("extra_links", [])]
     return [{"name": "", "links": links}]
@@ -106,11 +129,11 @@ def copy_files(item):
     for s in sources:
         base = os.path.join(ROOT, s)
         for d, dirs, names in os.walk(base):
-            dirs[:] = sorted(x for x in dirs if x not in NEVER_DIRS and x not in set(item.get("skip", [])) and not x.startswith("."))
+            dirs[:] = sorted(x for x in dirs if x not in NEVER_DIRS and not skipped(x, item.get("skip", [])) and not x.startswith("."))
             for n in sorted(names):
                 ext = os.path.splitext(n)[1].lower()
                 full = os.path.join(d, n)
-                if n in NEVER_NAMES or n.startswith("~$") or ext not in ext_ok:
+                if n in NEVER_NAMES or n.startswith("~$") or ext not in ext_ok or skipped(n, item.get("skip", [])):
                     continue
                 if prefix and not n.startswith(prefix):
                     continue

@@ -3,7 +3,7 @@ name: create-high-fidelity-mockups
 description: Turn annotated wireframes into reviewed, clickable high-fidelity (HF) mockups, one Information Architecture (IA) at a time - Phase A per-IA gap review (workflows vs wireframes, fix what needs no decision, a review document with suggested answers), Phase B HF build once the team has answered (every state openable, linked across IAs, screenshot and link checks, tracker updated). Generic for any <CLIENT> project that has IAs, IA workflows, annotated wireframes and a design system. Version 1.0 (5 Dec 2026).
 ---
 
-# create-high-fidelity-mockups (v1.0)
+# create-high-fidelity-mockups (v1.1)
 
 Why it exists: high-fidelity screens built straight from wireframes discover the gaps late, while screens are being
 drawn, and every role ends up with its own look, ids and loose ends. This skill makes the step repeatable: review each
@@ -90,7 +90,9 @@ Ask, then wait: **"Where are we for this IA - no answers yet (Phase A) or team a
 | `scripts/new_project.py` | set up a project's build folder (copies the kit, so a skill update never changes a project silently) |
 | `scripts/plan_from_handover.py` | per-IA plan from `hf-handover.json`; `--write` creates `hf-ia.json` and page stubs with every state |
 | `scripts/review_doc.py` | Phase A document (`build`) and reading the team's answers (`answers`, with flags) |
-| `scripts/shoot_states.js` | screenshot every state at every size, page errors, horizontal overflow |
+| `scripts/shoot_states.js` | screenshot every state at every size, page errors, horizontal overflow (needs the npm package playwright) |
+| `scripts/shoot_states.py` | the same with Playwright for Python (`--channel msedge` uses Edge); use it when the npm package is not installed |
+| `scripts/copy_wireframes.py` | copies the wireframe pages once to `<HF root>/wireframes` and points the review strips at them (`../wireframes/`) |
 | `scripts/check_links.py` | broken links and unknown `#state` deep links across all IA folders |
 | `scripts/tracker.py` | TODO / Glossary / RTM / Change_Log by column name (`init`, `add`, `next`) |
 | `scripts/update_viewer.py` | simple index of all HF folders (never overwrites a project's own viewer) |
@@ -123,3 +125,9 @@ controls are `.demo`, toasts are `.toast` (all removed before a pixel comparison
 7. **Close the loop every time.** Links checked across all folders, screenshots looked at, tracker and project notes
    updated, the answer is short.
 8. **Keep this skill client-agnostic**: no customer name, path, colour or data in the kit, scripts or templates.
+
+## Version history
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 12 Dec 2026 | First version |
+| 1.1 | 27 Dec 2026 | From the first project built from this skill's hand-over: `plan_from_handover.py` lists every screen of an IA (it used only one screen per menu item); state labels may contain a colon or a bar (the kit encodes them); `shoot_states.py` (Python twin); `copy_wireframes.py`; `update_viewer.py` ignores the shared `wireframes` folder; three lessons added (15 to 17). v1.0 is in `archive/v1.0/` |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5 - 2026-12-27
+
+- `publish_sections.py`: `skip` accepts patterns (fnmatch); automatic `/<to>` redirects to each section's entry page in `vercel.json`.
+
 ## 1.4 - 2026-12-17
 
 - Generic left-menu landing page: `templates/StartStopScripts/build/publish_sections.py` + `templates/site-menu.default.json`. `init_startstop.py` writes `site-menu.json` (replaces `site-sections.json`); `rebuild_site.py` runs `build_documents_site.py` then `publish_sections.py`. `sync-site.py`, `site-sections.default.json` and the card-style `site/index.html` are kept in `archive/v1.3/`.

@@ -4,7 +4,7 @@
 Usage:
     python check_pseudo.py --root <project root> --lld-dir docs/modules/<MODULE>/lld/<EPIC> --files <folder or file> [--max-lines 250]
 
-Checks for every .ts / .tsx / .py file found:
+Checks for every file found under --files (v1.5: any suffix, so pipeline, infrastructure, SQL and document items are checked too):
   1. the header has @lld, @lld-file, @pseudo-source, @lld-synced and @status
   2. @lld-file exists and @lld-synced is the latest LLD version in the LLD folder
   3. @pseudo-source exists
@@ -49,7 +49,7 @@ def main():
     latest = f"v{maj}.{mnr}"
     lld_text = lld_path.read_text(encoding="utf-8")
     target = root / a.files
-    files = [target] if target.is_file() else [p for p in target.rglob("*") if p.suffix in (".ts", ".tsx", ".py")]
+    files = [target] if target.is_file() else [p for p in target.rglob("*") if p.is_file()]
     problems = []
     for f in sorted(files):
         text = f.read_text(encoding="utf-8")

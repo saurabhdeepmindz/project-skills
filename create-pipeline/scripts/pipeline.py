@@ -69,6 +69,28 @@ def save(path, st):
     st["updated"] = TODAY()
     with open(path, "w", encoding="utf-8") as f:
         json.dump(st, f, indent=2, ensure_ascii=False)
+    refresh_delivery_status(path)
+
+
+def refresh_delivery_status(path):
+    """If docs/Pipeline/delivery-status.json exists next to the state file, rebuild DELIVERY-STATUS.md/.html
+    (skill create-delivery-status) after every change of the tracker. A missing config means: do nothing."""
+    try:
+        import subprocess
+        cfg_path = os.path.join(os.path.dirname(os.path.abspath(path)), "delivery-status.json")
+        if not os.path.exists(cfg_path):
+            return
+        cfg = json.load(open(cfg_path, encoding="utf-8"))
+        script = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "create-delivery-status", "scripts", "delivery_status.py")
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(path))))
+        cmd = [sys.executable, "-I", script, "--root", root]
+        for k in ("order", "title", "audience"):
+            if cfg.get(k):
+                cmd += ["--" + k, cfg[k]]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=90, env=dict(os.environ, PYTHONIOENCODING="utf8"))
+        print("delivery status:", "refreshed" if r.returncode == 0 else "NOT refreshed (" + r.stderr.strip()[-120:] + ")")
+    except Exception as e:  # never block the tracker
+        print("delivery status: NOT refreshed (" + str(e)[:100] + ")")
 
 
 def registry():

@@ -1,0 +1,12 @@
+{
+  "name": "design-system-storybook",
+  "private": true,
+  "description": "The project's Storybook while there is no front end. Move .storybook, stories and src into the front end when it starts.",
+  "scripts": { "storybook": "storybook dev -p 6006", "build-storybook": "storybook build" },
+  "dependencies": { "@tanstack/react-query": "^5", "next": "^16", "react": "^19", "react-dom": "^19", "zustand": "^5" },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11", "@storybook/addon-docs": "^11", "@storybook/nextjs-vite": "^11", "@storybook/react": "^11",
+    "@tailwindcss/postcss": "^4", "@types/node": "^20", "@types/react": "^19", "@types/react-dom": "^19",
+    "storybook": "^11", "tailwindcss": "^4", "typescript": "^5", "vite": "^8"
+  }
+}

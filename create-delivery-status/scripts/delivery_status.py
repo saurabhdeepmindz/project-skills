@@ -119,6 +119,12 @@ def sprint_tasks(root):
     return out
 
 
+def defects(root):
+    """Rows of the defect register, if the project has one."""
+    f = root / "docs/defects/DEFECT-REGISTER.csv"
+    return list(csv.DictReader(open(f, encoding="utf-8-sig"))) if f.exists() else []
+
+
 def releases(root):
     built, rs, closed = {}, {}, set()
     for f in glob.glob(str(root / "docs/releases/R*/RELEASE.md")):
@@ -219,6 +225,27 @@ def build(root, a):
         ids = sorted(i for i in stories if place.get(i, (None, None))[1] == sp)
         rr = next((place[i][0] for i in ids), next((r for r in rs if sp in rs[r]), "-"))  # a defect sprint has no stories
         d = sum(1 for x in tasks[sp] if x[0])
+        if not ids:  # a sprint with no planned story, for example a defect sprint
+            rr = next((r for r in rs if sp in rs[r]), "-")
+            left = [x for x in tasks[sp] if not x[0]]
+            state = "planned, not started" if not d else ("all tasks ticked, not yet closed" if not left else "in progress")
+            gate = next((x for x in left if "REVIEW GATE" in x[2]), None)
+            L += [f"**Release {rr}, sprint {sp} (no planned user story): {state}.** {d} of {len(tasks[sp])} tasks done."
+                  + (f" Open tasks: {', '.join(str(x[1]) for x in left)}." if left else "")
+                  + (f" Task {gate[1]} is the review gate: the sprint waits there for the owner's decision." if gate and d else ""), ""]
+            reg_rows = defects(root)
+            mine = [r for r in reg_rows if r.get("Fix sprint") == sp]
+            if mine:
+                L += ["| Defect | Severity | Title | Story | Tasks done | Defect status |", "|---|---|---|---|---|---|"]
+                for r in mine:
+                    t = [x for x in tasks[sp] if f"[{r['ID']}]" in x[2]]
+                    L.append(f"| {r['ID']} | {r['Severity']} | {cell(r['Title'])} | {r['Story']} | {sum(1 for x in t if x[0])} of {len(t)} | {r['Status']} |")
+                L.append("")
+            other = [r for r in reg_rows if not r.get("Fix sprint") and r.get("Status") == "Open"]
+            if other:
+                L += ["Open defects not yet given to a sprint:", "", "| Defect | Severity | Title | Story |", "|---|---|---|---|"]
+                L += [f"| {r['ID']} | {r['Severity']} | {cell(r['Title'])} | {r['Story']} |" for r in other] + [""]
+            continue
         t = next((x for x in tasks[sp] if not x[0]), None)
         now = "All tasks are ticked; the release note does not yet mark the sprint closed."
         if t:

@@ -33,6 +33,14 @@ def num(wid):
     return m.group(1) if m else wid
 
 
+def ia_screens(h, ia):
+    """v1.1: the hand-over lists one representative screen per menu item in ia['screens']; the full map is in each screen's own
+    'ia' field. Use both, so no screen of the IA is left out of the plan and the page stubs."""
+    ids = list(ia.get('screens', []))
+    extra = [w for w, s in h['screens'].items() if w not in ids and any(x[0] == ia['id'] for x in s.get('ia', []))]
+    return ids + sorted(extra, key=lambda w: int(re.search(r'(\d+)$', w).group(1)) if re.search(r'(\d+)$', w) else 0)
+
+
 def plan(h, folders):
     out = [f"# High-fidelity build plan - {h.get('project', '')} (FRD v{h.get('version', '')})", '']
     vlabel = {i['id']: i['label'] for i in h['ias']}
@@ -46,7 +54,7 @@ def plan(h, folders):
         out += [f"## {ia['label']} ({ia['id']}) -> folder {folders.get(ia['id'], '?')}, code {code}{'' if ia.get('code') else ' (proposed - set hf_code on the IA)'}",
                 f"Roles: {', '.join(r['name'] for r in ia['roles'])} · {kind} · landing: {ia.get('landing') or '-'}", '',
                 '| Screen | HF id | States | Open queries |', '|---|---|---|---|']
-        for wid in ia['screens']:
+        for wid in ia_screens(h, ia):
             s = h['screens'].get(wid, {})
             if s.get('kind') == 'outside' or is_login(s):
                 continue
@@ -85,7 +93,7 @@ def write(h, bdir, folders):
         code = code_of(ia)
         screens, nav, pages = {}, [], []
         landing = None
-        for wid in ia['screens']:
+        for wid in ia_screens(h, ia):
             s = h['screens'].get(wid, {})
             if s.get('kind') == 'outside' or is_login(s):
                 continue

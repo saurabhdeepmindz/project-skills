@@ -86,6 +86,8 @@ once, at S50, for a standing go-ahead for this site; without it, ask at each ste
 7. **The tracker files are output.** Change status only through `pipeline.py`; a hand edit is overwritten at the next export.
 8. **Keep this skill client-agnostic.** No customer, project path or data in the registry, scripts or this file.
 
+**A step is not Done while part of it is deferred (added 28 Dec 2026).** If the done-check names a thing that was not made (for example "Storybook deferred"), the step stays open or is marked Deferred, with the step or person who will finish it written in the note. A note inside a Done step is not read again.
+
 ## Commands
 
 ```

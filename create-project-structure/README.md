@@ -17,4 +17,5 @@ v1.6: `--no-database` and mixed Node and Python projects (see SKILL.md); v1.5 is
 
 v1.5: project shapes (back end first, front end later), runtime libraries as data (vision, documents, llm), rules B19 and B20, `--scaffold-root` for the root gate files. See SKILL.md. v1.4 is in `archive/v1.4/`.
 
+v1.8: works with the current Nest (ES-module) and Next.js starters: checker `.cjs`, starter CSS module removed, `.gitignore` made, `new_item.py app` for NestJS. v1.7 is in `archive/v1.7/`.
 v1.7: all source code lives in one `source-code/` folder (`--source-root`; `.` keeps the old layout). v1.6 is in `archive/v1.6/`.

@@ -66,7 +66,7 @@ class Blank(unittest.TestCase):
 
     def test_init_installs_checkers_config_and_scripts(self):
         self.assertIn("RESULT: PASS", self.init.stdout, self.init.stdout + self.init.stderr)
-        for rel in ["frontend/scripts/check-structure.mjs", "frontend/structure.config.json", "frontend/structure-allowlist.json", "backend/scripts/check-structure.js", "backend/structure.config.json", "backend/structure-allowlist.json", "structure.profile.json"]:
+        for rel in ["frontend/scripts/check-structure.mjs", "frontend/structure.config.json", "frontend/structure-allowlist.json", "backend/scripts/check-structure.cjs", "backend/structure.config.json", "backend/structure-allowlist.json", "structure.profile.json"]:
             self.assertTrue((self.root / rel).exists(), rel)
         fe = json.loads((self.root / "frontend/package.json").read_text(encoding="utf-8"))
         self.assertIn("lint:structure", fe["scripts"])
@@ -107,11 +107,27 @@ class Blank(unittest.TestCase):
         (self.root / "frontend/src/features/orders/components/Loose.tsx").write_text("export const L = 1;\n", encoding="utf-8")
         (self.root / "backend/apps/main-api/src/controllers/helper.ts").write_text("export {};\n", encoding="utf-8")
         fe = subprocess.run(["node", str(self.root / "frontend/scripts/check-structure.mjs"), str(self.root / "frontend")], capture_output=True, text=True, encoding="utf-8")
-        be = subprocess.run(["node", str(self.root / "backend/scripts/check-structure.js"), str(self.root / "backend")], capture_output=True, text=True, encoding="utf-8")
+        be = subprocess.run(["node", str(self.root / "backend/scripts/check-structure.cjs"), str(self.root / "backend")], capture_output=True, text=True, encoding="utf-8")
         self.assertNotEqual(fe.returncode, 0)
         self.assertIn("F2", fe.stderr)
         self.assertNotEqual(be.returncode, 0)
         self.assertIn("B9", be.stderr)
+
+    def test_f12_storybook_is_set_up_and_a_shared_component_needs_a_story(self):
+        fe = self.root / "frontend"
+        self.assertTrue((fe / ".storybook/main.ts").exists())
+        self.assertIn("build-storybook", json.loads((fe / "package.json").read_text(encoding="utf-8"))["scripts"])
+        def check():
+            return subprocess.run(["node", "scripts/check-structure.mjs", "."], cwd=fe, capture_output=True, text=True, encoding="utf-8")
+        made = py(NEW, "--root", str(self.root), "component", "Chip", "--area", "ui")
+        self.assertIn("RESULT: PASS", made.stdout, made.stdout + made.stderr)
+        story = fe / "stories/ui/Chip.stories.tsx"
+        self.assertTrue(story.exists())
+        self.assertEqual(check().returncode, 0, check().stderr)
+        story.unlink()
+        self.assertIn("F12  src/components/ui/Chip", check().stderr)
+        (fe / ".storybook/main.ts").unlink()
+        self.assertIn("F12  .storybook/main.ts", check().stderr)
 
     def test_f18_a_typed_page_address_is_named_when_routemap_is_set(self):
         import json
@@ -442,7 +458,7 @@ class SourceRootFolder(unittest.TestCase):
     def test_default_puts_everything_under_source_code(self):
         r = subprocess.run([sys.executable, "-I", str(INIT), "--root", str(self.project), "--scaffold-root"], capture_output=True, text=True, encoding="utf-8")
         self.assertIn("RESULT: PASS", r.stdout, r.stdout + r.stderr)
-        for rel in ["source-code/structure.profile.json", "source-code/backend/scripts/check-structure.js", "source-code/frontend/scripts/check-structure.mjs", "source-code/Makefile"]:
+        for rel in ["source-code/structure.profile.json", "source-code/backend/scripts/check-structure.cjs", "source-code/frontend/scripts/check-structure.mjs", "source-code/Makefile"]:
             self.assertTrue((self.project / rel).exists(), rel)
         self.assertFalse((self.project / "structure.profile.json").exists())
         self.assertFalse((self.project / "backend").exists())
@@ -460,6 +476,59 @@ class SourceRootFolder(unittest.TestCase):
         self.assertIn("RESULT: FAIL", r.stdout)
         self.assertIn("source-code", r.stdout)
         empty.cleanup()
+
+
+class NewNodeStarters(unittest.TestCase):
+    """v1.8: the four problems found when scaffolding a project from the current Nest and Next.js starters."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.project = Path(self.tmp.name)
+        self.code = self.project / "source-code"
+        (self.code / "frontend/src/app").mkdir(parents=True)
+        (self.code / "backend/src").mkdir(parents=True)
+        (self.code / "frontend/package.json").write_text(json.dumps({"scripts": {"lint": "eslint"}}), encoding="utf-8")
+        (self.code / "backend/package.json").write_text(json.dumps({"type": "module", "scripts": {"lint": "oxlint src/"}}), encoding="utf-8")
+        (self.code / "frontend/src/app/page.tsx").write_text('import Image from "next/image";\nimport styles from "./page.module.css";\nexport default function Home(){return <div className={styles.page}/>}\n', encoding="utf-8")
+        (self.code / "frontend/src/app/page.module.css").write_text(".page{}\n", encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(INIT), "--root", str(self.project), "--scaffold-root"], capture_output=True, text=True, encoding="utf-8")
+        self.out = r.stdout + r.stderr
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_an_es_module_back_end_gets_a_checker_that_runs(self):
+        self.assertTrue((self.code / "backend/scripts/check-structure.cjs").exists())
+        self.assertIn("check-structure.cjs", (self.code / "backend/package.json").read_text(encoding="utf-8"))
+        r = subprocess.run(["node", str(self.code / "backend/scripts/check-structure.cjs"), str(self.code / "backend")], capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("PASS", r.stdout + r.stderr, r.stdout + r.stderr)
+
+    def test_a_gitignore_is_made_when_missing_and_g4_passes(self):
+        self.assertIn("storybook-static", (self.code / ".gitignore").read_text(encoding="utf-8"))
+        r = subprocess.run(["node", str(self.code / "frontend/scripts/check-structure.mjs"), str(self.code / "frontend")], capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("PASS", r.stdout + r.stderr, r.stdout + r.stderr)
+
+    def test_the_starter_css_module_is_removed_but_a_changed_page_is_not_touched(self):
+        self.assertFalse((self.code / "frontend/src/app/page.module.css").exists())
+        self.assertNotIn("module.css", (self.code / "frontend/src/app/page.tsx").read_text(encoding="utf-8"))
+        (self.code / "frontend/src/app/page.module.css").write_text(".x{}\n", encoding="utf-8")
+        (self.code / "frontend/src/app/page.tsx").write_text("export default function Home(){return null}\n", encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(INIT), "--root", str(self.project)], capture_output=True, text=True, encoding="utf-8")
+        self.assertTrue((self.code / "frontend/src/app/page.module.css").exists())
+        self.assertIn("by hand", r.stdout)
+
+    def test_nest_apps_are_made_by_the_skill(self):
+        r = py(NEW, "--root", str(self.code), "app", "customer-api")
+        self.assertIn("RESULT: PASS", r.stdout, r.stdout + r.stderr)
+        self.assertTrue((self.code / "backend/apps/customer-api/src/main.ts").exists())
+        self.assertTrue((self.code / "backend/apps/customer-api/src/controllers").is_dir())
+        w = py(NEW, "--root", str(self.code), "app", "background-worker", "--kind", "worker")
+        self.assertIn("RESULT: PASS", w.stdout, w.stdout + w.stderr)
+        self.assertFalse((self.code / "backend/apps/background-worker/src/controllers").exists())
+        again = py(NEW, "--root", str(self.code), "app", "customer-api")
+        self.assertIn("RESULT: FAIL", again.stdout)
+        bad = py(NEW, "--root", str(self.code), "app", "Bad_Name")
+        self.assertIn("RESULT: FAIL", bad.stdout)
 
 
 if __name__ == "__main__":

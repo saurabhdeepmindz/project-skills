@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5 (28 Dec 2026)
+A sprint with no planned story (defect sprint) lists its defects and open tasks under "Running now". Decimal sprint names (S17.5) are read and sorted correctly.
+
 ## 1.4 (28 Dec 2026)
 New sections "Running now" and "Release, sprint and user story map"; release, sprint and status columns on the stories still to build. Fix: a sprint that the release note does not mark closed no longer counts as built. A release counts as cut, and in the pace, only when all its sprints are closed. Backups of v1.3 in archive/.
 

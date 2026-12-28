@@ -9,6 +9,7 @@ Checks
   3. every story has all required fields, no empty list, no bare "TBD"
   4. the actor is a human role (never "system")
   5. every Frontend story uses at least one contract unless it says it is UI-only
+  5b. (v1.5) a story may list contracts owned by another epic in "uses_external" (checked for shape only); it then counts as using a contract
   6. every contract has exactly one owner, the owner is a Backend or Integration story, and every contract is used or marked internal
   7. every story has a size (or says Testing line) and a status; CONFIRMED-PARTIAL stories name a TBD reference
   8. every picture file exists
@@ -39,6 +40,8 @@ def epic_items(epic):
     acs, frs = set(), set()
     for b in epic["blocks"]:
         if b["t"] != "table":
+            continue
+        if "Sub-task" in b["headers"]:  # Appendix A (RTM): its first column lists shared criteria of other epics, not criteria of this one
             continue
         for r in b["rows"]:
             c0 = clean(r[0])
@@ -93,7 +96,7 @@ def main():
             problems.append(f"{s['id']}: bare TBD")
         if re.match(r"(?i)\s*(the )?system", s.get("actor", "")):
             problems.append(f"{s['id']}: actor must be a human role")
-        if s["type"] == "FE" and not s.get("uses") and not s.get("ui_only"):
+        if s["type"] == "FE" and not s.get("uses") and not s.get("uses_external") and not s.get("ui_only"):
             problems.append(f"{s['id']}: Frontend story uses no contract (add 'ui_only': true if it truly has none)")
         if s["type"] == "BE" and not s.get("owns") and not s.get("platform"):
             problems.append(f"{s['id']}: Backend story owns no contract (add 'platform': true for a platform story)")
@@ -107,6 +110,9 @@ def main():
             owners.setdefault(c, []).append(s["id"])
             if c not in cids:
                 problems.append(f"{s['id']}: owns unknown contract {c}")
+        for c in s.get("uses_external", []):  # v1.5: contracts owned by a story of ANOTHER epic (cite the owner story in the text)
+            if not re.match(r"(API|TBD)-[A-Z0-9]+-\d{2}", str(c)):
+                problems.append(f"{s['id']}: uses_external {c} must start with an API-xxx-nn or TBD-xxx-nn id (a note on the owner may follow)")
         for c in s.get("uses", []):
             if c not in cids:
                 problems.append(f"{s['id']}: uses unknown contract {c}")

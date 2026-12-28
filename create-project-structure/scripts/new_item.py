@@ -102,6 +102,10 @@ def component(fe: Path, name: str, feat: str, area: str, author: str):
     module = pascal(feat or area)
     write_new(d / f"{name}.tsx", header(f"{name}.tsx", module, f"{name}. In plain words: describe what the user sees.", author) + f"\nexport function {name}() {{\n  return null;\n}}\n")
     write_new(d / "index.ts", header("index.ts", module, f"Exports the component folder. In plain words: lets other files import {name} from the folder.", author) + f"export * from './{name}';\n")
+    if area:                                        # v1.9, rule F12: a shared building block comes with its story
+        write_new(fe / "stories" / area / f"{name}.stories.tsx", header(f"{name}.stories.tsx", module, f"Stories of {name}: one for each state of the mock-up. Fake data only.", author)
+                  + f"import type {{ Meta, StoryObj }} from '@storybook/nextjs-vite';\nimport {{ {name} }} from '@/components/{area}/{name}';\n\n"
+                  + f"const meta = {{ title: '{area}/{name}', component: {name} }} satisfies Meta<typeof {name}>;\nexport default meta;\n\nexport const Default: StoryObj<typeof meta> = {{}};\n")
     gk = base / ".gitkeep"
     if gk.exists():
         gk.unlink()
@@ -201,6 +205,26 @@ def py_app(be: Path, name: str, author: str, kind: str = "rest"):
         write_new(base / sub / ".gitkeep", "")
 
 
+NEST_APP_KINDS = {"rest": ["controllers", "dtos", "guards", "interceptors", "services", "transformer"],
+                  "worker": ["services"], "scheduler": ["services"], "gateway": ["services", "guards"], "command": ["services"]}
+
+
+def nest_app(be: Path, name: str, author: str, kind: str):
+    """v1.8: apps of the NestJS profile (rule B1): apps/<name>/src/main.ts and module.ts and only the folders its kind needs."""
+    if not KEBAB.match(name):
+        refuse("B9", "an app name is lower-case with hyphens (for example customer-api)")
+    if kind not in NEST_APP_KINDS:
+        refuse("B1", f"--kind is one of {', '.join(NEST_APP_KINDS)}")
+    base = be / "apps" / name / "src"
+    if base.parent.exists():
+        refuse("exists", f"{base.parent} exists")
+    camel = pascal(name)
+    write_new(base / "main.ts", header("main.ts", camel, f"Entry point of {name} ({kind}). In plain words: starts the program; settings come from config/.", author) + "\nexport {};\n")
+    write_new(base / "module.ts", header("module.ts", camel, f"Nest module of {name}. In plain words: lists what this program uses.", author) + f"\nimport {{ Module }} from '@nestjs/common';\n\n@Module({{}})\nexport class {camel}Module {{}}\n")
+    for sub in NEST_APP_KINDS[kind]:
+        write_new(base / sub / ".gitkeep", "")
+
+
 def check(folder: Path, side: str) -> int:
     if side == "python":
         script = folder / "scripts" / "check_structure.py"
@@ -212,7 +236,12 @@ def check(folder: Path, side: str) -> int:
         if r.returncode:
             print(r.stderr.strip())
         return r.returncode
-    script = folder / "scripts" / ("check-structure.mjs" if side == "frontend" else "check-structure.js")
+    if side == "frontend":
+        script = folder / "scripts" / "check-structure.mjs"
+    else:                      # v1.8: .cjs first (works in ES-module projects), .js in older projects
+        script = folder / "scripts" / "check-structure.cjs"
+        if not script.exists():
+            script = folder / "scripts" / "check-structure.js"
     if not script.exists():
         print(f"no checker at {script}: run init_structure.py first")
         return 1
@@ -233,7 +262,7 @@ def main():
     ap.add_argument("--layer", type=int, default=-1)
     ap.add_argument("--app", default="")
     ap.add_argument("--module", default="")
-    ap.add_argument("--kind", dest="app_kind", default="rest", help="app only: rest (default), worker, scheduler or control_panel")
+    ap.add_argument("--kind", dest="app_kind", default="rest", help="app only. Python profile: rest (default), worker, scheduler, control_panel. NestJS profile: rest (default), worker, scheduler, gateway, command")
     a = ap.parse_args()
     root = Path(a.root)
     prof = profile(root)
@@ -261,8 +290,8 @@ def main():
         code = check(be, "python")
         print("RESULT:", "PASS" if code == 0 else "FAIL")
         return code
-    if a.kind in ("router", "app"):
-        refuse("profile", "router and app are commands of the Python profile (nextjs-fastapi)")
+    if a.kind == "router":
+        refuse("profile", "router is a command of the Python profile (nextjs-fastapi)")
     if a.kind == "feature":
         feature(fe, a.name, author)
     elif a.kind == "component":
@@ -271,6 +300,9 @@ def main():
         if a.layer < 0:
             refuse("B3", "give --layer <index>: every library is in a layer (rules B3 and B14)")
         lib(be, a.name, a.layer, author)
+        side = "backend"
+    elif a.kind == "app":
+        nest_app(be, a.name, author, a.app_kind)
         side = "backend"
     else:
         if not a.app or not a.module:

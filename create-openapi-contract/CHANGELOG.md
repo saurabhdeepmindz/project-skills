@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1 - 2026-12-27
+
+- `scripts/merge_contracts.py`; notes on several base paths, health probes outside the base path, Git Bash path rewriting and generator scripts (see the version table in SKILL.md).
+
 ## 1.0 - 2026-12-11
 
 - First real version of the skill (step S40). Contract-first workflow in 6 steps: read, decide operations, write the draft, check, publish for review, keep it true (owner first, breaking-change diff, drift test after build).

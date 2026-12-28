@@ -20,7 +20,7 @@ built front end all look like one family.
 ## Using it in a project (summary; the steps are in `create-system-design`)
 1. Copy this folder to `<project>/docs/SystemDesign/` (without `storybook-static-reference/` unless a browsable copy is wanted).
 2. Brand: edit `tokens/brand.json` and `storybook/src/styles/brand-tokens.css` (primary colour, logo, font). Keep the token names.
-3. Build Storybook inside the project front end (needs Node, Next.js, Tailwind v4, `@storybook/nextjs-vite`, `@storybook/addon-docs`, `@storybook/addon-a11y`): copy `storybook/.storybook` and `storybook/stories` beside the project's `src/`, run `npm run build-storybook`.
+3. Build Storybook, **always**: inside the project front end if there is one, otherwise standalone under `docs/SystemDesign/storybook/` (files in `create-system-design/templates/storybook-standalone/`).
 4. Publish the static output next to the review site (`SOW-HTML/system-design/`).
 
 ## Rules

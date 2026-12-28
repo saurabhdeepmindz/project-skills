@@ -3,7 +3,7 @@ name: dev-from-lld
 description: Story-driven replacement of the generic /dev command. Picks the next task from sprints/vN/TASKS.md, writes the named test cases first (TDD), elaborates the copied pseudo-code, saves test results and screenshots with the sprint and release (docs/releases/R<n>/sprints/S<nn>/test-results), re-runs all earlier sprints and releases as regression, runs the security scan, and keeps the LLD in step with the code (living LLD). Client-agnostic. Version 1.5 (27 Nov 2026: a defined security gate with the secure coding baseline controls and their security tests, test data seeding, security results folder, defect handling; v1.4 in archive/, which also holds v1.0 and v1.1). The earlier title said v1.4 while this description said 1.2; both now say 1.5.
 ---
 
-# dev-from-lld (v1.9)
+# dev-from-lld (v1.10)
 
 Use as `/dev`. One task per run. Do not call the generic `dev` skill; follow this file.
 
@@ -101,3 +101,10 @@ The closing task of a release runs `analyse-defect-trends`: `defect_trend.py` an
 
 ## Step S31 before a sprint closes (added 28 Dec 2026, v1.9)
 The closing task of a sprint that touched a screen, a shared component or a stylesheet runs `check-hf-fidelity` (its section "Pipeline step S31") and the production build. Show the banner `/dev checkpoint: HF FIDELITY CHECKED (n screens, n passed, n accepted)`. Never print it for a markup comparison or a run that did not happen; write `NOT CHECKED` and leave the sprint open for the owner.
+
+## Storybook is part of every front-end task (added 28 Dec 2026, v1.10)
+- **A shared component** is not done without its story (`stories/<area>/<Name>.stories.tsx`, rule F12, checked by the structure check).
+- **A screen component** gets one story for each state of its HF page (for example main, empty, error, Hindi, kiosk), with fake data and the network faked. A change to a screen updates its stories.
+- **Before the task closes** run `npm run build-storybook`, open the new or changed stories beside the HF page, and write `STORYBOOK: <n> stories checked against HF` in the task note. If they were not opened, write `NOT CHECKED`.
+- Storybook does **not** replace step S31: a story shows a component, it does not compare it. The pixel comparison and the production build still run.
+- If the project has no Storybook, stop and set it up first (`create-project-structure`); never carry on and note it as deferred.

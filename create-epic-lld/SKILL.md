@@ -3,7 +3,7 @@ name: create-epic-lld
 description: Create the Low-Level Design (LLD) of one EPIC as one HTML-first document (Markdown source) with slices per story, class and method inventory, sub-task ID reservation, contract ownership, an Integration and Dependencies section, build order and test plan, and later the pseudo-code files. Works for any <CLIENT> project that went through create-epics and create-user-stories. Version 1.2 (27 Nov 2026: OWASP control table per epic (section 7a), reuse of the platform security classes, `@owasp` tag in pseudo-code, test plan by type, `check_owasp.py`, defect-fix marks; v1.1 in archive/). Earlier: 1.0 pilot 24 Nov 2026; 1.1 high-fidelity design 26 Nov 2026.
 ---
 
-# create-epic-lld (v1.4)
+# create-epic-lld (v1.5)
 
 Pipeline: `FRD -> EPICS -> USER STORIES -> LLD (+ pseudo-code) -> SUB-TASKS -> sprint plan`.
 This skill does **not** replace `/create-lld` or `FINAL-SKILL-06`; it borrows their slice idea and diagrams and adds the epic-level rules below. Do not edit those files.
@@ -112,3 +112,11 @@ Each front-end slice lists its HF screens and states, the ported stylesheet it u
 - Tests: `python -I scripts/test_copy_pseudo_layout.py` (3 cases; the flat layout is checked to be unchanged).
 - Set the layout once per project in the project notes and pass it on every copy.
 - (v1.4) **Controllers by module:** with `--layout nested`, a controller `apps/<app>/src/controllers/<name>.controller.ts` is written to `controllers/<module>/<name>.controller.ts` with its imports one level deeper. Give the module for each controller: `--controller-module <name>=<module>` (repeat the option). A controller with no mapping is refused, naming the rule; nothing is guessed. `--layout flat` leaves controllers where the pseudo-code has them. Tests: `scripts/test_copy_pseudo_layout.py` (6 cases).
+
+## Notes added in v1.5 (from the 23-epic run)
+
+- `scripts/check_owasp.py` and `scripts/check_pseudo.py` now read EVERY file under the pseudo-code folder (pipeline, infrastructure, SQL, Markdown and script items too), not only .ts/.tsx/.py. Older copies are in `archive/`.
+- Pass 2 (pseudo-code) works from the LLD alone. Keep one small "notes" script per epic for the facts the LLD does not state (limits, retention); every guessed value goes to the decisions list as a suggestion.
+- Read the screen references in every line form the LLD uses: a "HF screens and states" line, a "High-fidelity screens" line, or a table with Screen id / Screen / States to build. Take the real state keys from the HF page (`data-states`), so the UX ids match the pages.
+- A security criterion proved in one story but built in another is written as "also proved here, built in another card" and cites the card; it is not repeated as new work.
+- Thin steps (a step that only says "call the service") are a defect: each step names the check, the data it reads and the error it returns.

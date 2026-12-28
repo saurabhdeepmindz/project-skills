@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "target": "ES2017", "lib": ["dom", "esnext"], "strict": true, "noEmit": true, "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx", "skipLibCheck": true, "esModuleInterop": true, "isolatedModules": true, "paths": { "@/*": ["./src/*"] } },
+  "include": ["src", "stories", ".storybook"],
+  "exclude": ["**/*.test.tsx"]
+}

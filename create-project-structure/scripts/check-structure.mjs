@@ -4,7 +4,7 @@
  *
  * @description
  * Structure checker of the front end. In plain words: reads the folders and the imports of `src` and fails when a rule of the structure document is broken (loose component file, kebab-case component folder, loose file in a feature root, wrong file name, a component or page that imports the HTTP client, a CSS module, import against the direction, import cycle between features, missing ignore entry). Known findings are listed in `structure-allowlist.json` with owner and reason; only new findings fail.
- * Rules are in `structure.config.json`; the numbers F2, F4, F6, F7, F8, F11, F13, F14, F18, G3, G4 and G5 are those of Section 0 of the structure document.
+ * Rules are in `structure.config.json`; the numbers F2, F4, F6, F7, F8, F11, F12, F13, F14, F18, G3, G4 and G5 are those of Section 0 of the structure document.
  *
  * @author  Project team
  * @version 0.1.0
@@ -87,6 +87,24 @@ export function checkStructure({ root, config, allowlist = [] }) {
       }
       const hasMain = existsSync(join(full, `${n}.tsx`)) || existsSync(join(full, `${n}.ts`));
       if (!existsSync(join(full, 'index.ts')) || !hasMain) add('F2', rel(full), `the folder must hold ${n}.tsx and index.ts`);
+    }
+  }
+
+  // F12: Storybook is configured from the first day, and every shared building block has a story.
+  // On unless the configuration says "stories": false (only with the owner's agreement, or a named equivalent).
+  if (config.stories !== false) {
+    const storyDir = config.stories?.dir ?? 'stories';
+    if (!existsSync(join(R, '.storybook/main.ts')) && !existsSync(join(R, '.storybook/main.js'))) add('F12', '.storybook/main.ts', 'Storybook is not set up: run init_structure.py again, or add .storybook/main.ts');
+    const pkgPath = join(R, 'package.json');
+    if (existsSync(pkgPath) && !JSON.parse(read(pkgPath)).scripts?.['build-storybook']) add('F12', 'package.json', 'no "build-storybook" script');
+    for (const a of config.componentAreas) {
+      const area = a.split('/').pop();
+      for (const n of list(join(R, a))) {
+        const folder = join(R, a, n);
+        if (!isDir(folder) || !PASCAL.test(n)) continue;
+        const places = [join(R, storyDir, area, `${n}.stories.tsx`), join(folder, `${n}.stories.tsx`)];
+        if (!places.some((p) => existsSync(p))) add('F12', rel(folder), `no story: add ${storyDir}/${area}/${n}.stories.tsx`);
+      }
     }
   }
 

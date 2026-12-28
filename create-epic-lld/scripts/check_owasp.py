@@ -115,7 +115,7 @@ def main():
         for c in sorted(criteria - used):
             problems.append(f"control table names {c}, which no story uses")
     if a.pseudo:
-        files = [p for p in Path(a.pseudo).rglob("*") if p.suffix in (".ts", ".tsx", ".py")]
+        files = [p for p in Path(a.pseudo).rglob("*") if p.is_file()]
         texts = {p: p.read_text(encoding="utf-8") for p in files}
         for p, t in texts.items():
             for tag in re.findall(r"@owasp\s+([^\n*]+)", t):

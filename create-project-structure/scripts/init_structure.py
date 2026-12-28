@@ -20,12 +20,13 @@ Project shapes (v1.5):
   front end only         --backend none
 
 What it does (nothing that exists is overwritten; --update replaces only the checker scripts):
-  1. <frontend>/scripts/check-structure.mjs (+ .d.mts) and the back-end checker (check-structure.js, or check_structure.py for nextjs-fastapi)
+  1. <frontend>/scripts/check-structure.mjs (+ .d.mts) and the back-end checker (check-structure.cjs, or check_structure.py for nextjs-fastapi)
   2. structure.config.json and an empty structure-allowlist.json in each side (the rules as data)
   3. package.json of each side: a script "lint:structure"; the existing "lint" script gets the check appended
   4. <root>/structure.profile.json (folder names, shape, author; read by new_item.py)
   5. --runtime (Python profile): the runtime library of each kind (for example ml_runtime, document_runtime, llm_runtime) is put in the
      technical layer and the modules only it may import are written to "runtimes" of the back-end configuration (rule B16)
+  7. front end: .storybook/, the storybook scripts and the npm install command to run (rule F12, v1.9)
   6. --scaffold-root: Makefile (make check), scripts/check.sh, CLAUDE.md, .env.example, .dockerignore at the project root, only if missing
 Prints RESULT: PASS or RESULT: FAIL.
 """
@@ -58,6 +59,98 @@ def write_new(dst: Path, text: str, executable: bool = False):
     if executable:
         dst.chmod(dst.stat().st_mode | stat.S_IXUSR)
     print(f"  created  {dst}")
+
+
+NODE_CHECKER = "check-structure.cjs"   # v1.8: always .cjs, so it runs in a CommonJS and in an ES-module project ("type": "module", the default of new Nest starters)
+
+
+def node_checker_name(be: Path) -> str:
+    """An older project that already has check-structure.js and is not an ES-module project keeps it; everything else gets .cjs."""
+    old = be / "scripts" / "check-structure.js"
+    pkg = be / "package.json"
+    module = False
+    if pkg.exists():
+        try:
+            module = json.loads(pkg.read_text(encoding="utf-8")).get("type") == "module"
+        except ValueError:
+            module = False
+    return "check-structure.js" if old.exists() and not module else NODE_CHECKER
+
+
+GITIGNORE_LINES = ["node_modules", "dist", ".next", "storybook-static", "test-results", "coverage", "*.tsbuildinfo", ".env", ".env.*", "!.env.example",
+                   "__pycache__", ".pytest_cache", ".venv", ".mypy_cache", ".ruff_cache"]
+
+
+def ensure_gitignore(root: Path):
+    """v1.8: rule G4 needs an ignore file that names the machine-made folders; a new project has none. Existing files are never changed."""
+    dst = root / ".gitignore"
+    if dst.exists():
+        print(f"  kept     {dst}")
+        return
+    dst.write_text("\n".join(GITIGNORE_LINES) + "\n", encoding="utf-8", newline="\n")
+    print(f"  created  {dst}")
+
+
+STARTER_MARKERS = ("next/image", "page.module.css")
+
+
+def clean_next_starter(fe: Path):
+    """v1.8: create-next-app writes src/app/page.module.css and a demo home page that uses it; rule F11 forbids CSS modules.
+    Only an untouched starter page (it imports page.module.css and next/image) is replaced by a plain placeholder."""
+    page, css = fe / "src/app/page.tsx", fe / "src/app/page.module.css"
+    if not (page.exists() and css.exists()):
+        return
+    text = page.read_text(encoding="utf-8")
+    if not all(m in text for m in STARTER_MARKERS):
+        print(f"  note     {css} exists but {page} is not the starter page: remove the CSS module by hand (rule F11)")
+        return
+    page.write_text("// Placeholder home page (the create-next-app demo page was removed: rule F11 forbids CSS modules).\n"
+                    "// Page addresses are added feature by feature and listed in src/constants/addressMap.ts.\n"
+                    "export default function Home() {\n  return <main><h1>Home</h1></main>;\n}\n", encoding="utf-8", newline="\n")
+    css.unlink()
+    print(f"  cleaned  starter page and {css.name} removed (rule F11)")
+
+
+STORYBOOK_PACKAGES = "storybook @storybook/nextjs-vite @storybook/addon-docs @storybook/addon-a11y vite"
+
+STORYBOOK_MAIN = """// Storybook, the catalogue of screen pieces (rule F12). Set up with the project, not after the screens.
+import type { StorybookConfig } from '@storybook/nextjs-vite';
+
+const config: StorybookConfig = {
+  stories: ['../stories/**/*.stories.@(ts|tsx)', '../src/**/*.stories.@(ts|tsx)'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  framework: '@storybook/nextjs-vite',
+  core: { disableTelemetry: true },
+};
+
+export default config;
+"""
+
+
+def setup_storybook(fe: Path):
+    """v1.9, rule F12: the configuration, the two npm scripts and the lint ignore. Nothing that exists is overwritten.
+    The packages are installed by the person (this script uses no network); the command is printed."""
+    write_new(fe / ".storybook" / "main.ts", STORYBOOK_MAIN)
+    css = "import '../src/app/globals.css';\n" if (fe / "src/app/globals.css").exists() else "// Import the application's global style file here, so that stories look like the app.\n"
+    write_new(fe / ".storybook" / "preview.tsx", "import type { Preview } from '@storybook/nextjs-vite';\n" + css
+              + "\nconst preview: Preview = { parameters: { nextjs: { appDirectory: true }, a11y: { test: 'todo' } } };\n\nexport default preview;\n")
+    package = fe / "package.json"
+    if package.exists():
+        data = json.loads(package.read_text(encoding="utf-8"))
+        scripts = data.setdefault("scripts", {})
+        scripts.setdefault("storybook", "storybook dev -p 6006")
+        scripts.setdefault("build-storybook", "storybook build")
+        package.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        if "storybook" not in data.get("devDependencies", {}):
+            print(f"  NEXT     in {fe}: npm install -D {STORYBOOK_PACKAGES}   then: npm run build-storybook")
+    else:
+        print(f"  note     no package.json in {fe}: add the storybook and build-storybook scripts by hand")
+    lint = fe / "eslint.config.mjs"
+    if lint.exists():
+        text = lint.read_text(encoding="utf-8")
+        if "storybook-static" not in text and '"build/**",' in text:
+            lint.write_text(text.replace('"build/**",', '"build/**",\n    "storybook-static/**",'), encoding="utf-8", newline="\n")
+            print(f"  updated  {lint}: storybook-static is not linted")
 
 
 def wire(package: Path, command: str):
@@ -111,7 +204,8 @@ def check_sh(fe, be, python_be, has_fe, has_be) -> str:
     if has_fe:
         out += [f'[ -f {fe}/package.json ] && step "structure and lint (front end)" bash -c "cd {fe} && npm run lint --if-present"',
                 f'[ -f {fe}/package.json ] && step "types (front end)" bash -c "cd {fe} && npm run typecheck --if-present"',
-                f'[ -f {fe}/package.json ] && step "tests (front end)" bash -c "cd {fe} && npm test --if-present"']
+                f'[ -f {fe}/package.json ] && step "tests (front end)" bash -c "cd {fe} && npm test --if-present"',
+                f'[ -f {fe}/package.json ] && step "Storybook build (front end)" bash -c "cd {fe} && npm run build-storybook --if-present"']
     out += ['', '[ -f .gitleaks.toml ] && have gitleaks && step "secret scan" gitleaks detect --no-banner',
             'if [ "$FAIL" -ne 0 ]; then echo "RESULT: FAIL"; exit 1; fi', 'echo "RESULT: PASS"', '']
     return "\n".join(out)
@@ -195,11 +289,14 @@ def main():
             allow.write_text("[]\n", encoding="utf-8")
             print(f"  created  {allow}")
         wire(fe / "package.json", "node scripts/check-structure.mjs .")
+        clean_next_starter(fe)
+        setup_storybook(fe)
     if has_be:
         if python_be:
             copy(SKILL / "scripts/check_structure.py", be / "scripts/check_structure.py", a.update)
         else:
-            copy(SKILL / "scripts/check-structure.js", be / "scripts/check-structure.js", a.update)
+            node_name = node_checker_name(be)
+            copy(SKILL / "scripts/check-structure.js", be / "scripts" / node_name, a.update)
         fresh = not (be / "structure.config.json").exists()
         copy(profile / "backend.structure.config.json", be / "structure.config.json")
         if a.runtime:
@@ -225,7 +322,8 @@ def main():
             else:
                 print(f"  kept     {mk}: add the target lint-structure: python scripts/check_structure.py .")
         else:
-            wire(be / "package.json", "node scripts/check-structure.js .")
+            wire(be / "package.json", f"node scripts/{node_name} .")
+    ensure_gitignore(root)
     prof = root / "structure.profile.json"
     fe_name = a.frontend if has_fe else None
     be_name = a.backend if has_be else None

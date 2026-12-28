@@ -1,8 +1,14 @@
 # Changelog
 
+## 1.5 - 2026-12-28
+- Registry 1.6: S37 builds Storybook with or without a front end (no deferral); S14 done-check includes the Storybook build. `SKILL.md`: a step with a deferred part is not Done.
+
 ## 1.4 - 2026-12-17
 
 - Registry 1.4 (50 steps, no new step): S50 now sets up `site-menu.json` (the left-menu landing page of `publish-releases-site` v1.4) and its done-check requires the owner's audience answer for every internal item and a left menu that lists the sets that exist. S34 is described as a menu item of the same site. `SKILL.md`: the "Documents site (step S50)" section names the required sets and adds the audience check.
+
+## 1.3.1 - 2026-12-27
+- Registry 1.5: S40 (API contract, OpenAPI / Swagger) now sits in phase D, needs S03 and S13 (the security baseline gives the error body and public routes), and S16 (epics) needs S40, because the contract register is read by the epics and stories. Skip S40 for a project with no API. Older registry in archive/registry-1.4/.
 
 ## 1.3 - 2026-12-15
 
@@ -30,3 +36,6 @@
 ## 1.0 - 2026-12-05
 
 - First version: generic registry of 36 steps (32 skill steps, one of them an on-demand utility, and 4 manual gates), `scripts/pipeline.py` (init, show, plan, confirm, next, start, wait, defer, skip, done, reopen, refresh, export), xlsx and markdown tracker with status, version the step ran with, latest version, version check and the location of each skill file.
+
+## Delivery-status hook (27 Dec 2026)
+`pipeline.py` now rebuilds DELIVERY-STATUS.md/.html after every change of the tracker (start, done, defer, wait, skip ...) when `docs/Pipeline/delivery-status.json` exists next to the state file (keys: order, title, audience). No config = no change. Backup: archive/pipeline-before-delivery-status-hook.py.

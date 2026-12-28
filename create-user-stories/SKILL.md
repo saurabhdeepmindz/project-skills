@@ -1,9 +1,9 @@
 ---
 name: create-user-stories
-description: Create the User Stories of one EPIC (HTML first, Word later) from the epic, FRD, screens, IA workflows and HLD. Lean template, Frontend / Backend / Integration split, one interface contract per API call with one owner, story size, test slots (Jest, pytest, Playwright) and an RTM trace block. Generic - works for any <CLIENT> project that went through the create-epics skill. Version 1.3 (27 Nov 2026: security criteria per story with OWASP codes, security test slot `S`, `--require-security` check; v1.2 and earlier in archive/). Version 1.1 added the optional story field `wf_steps`; v1.2 added the high-fidelity input.
+description: Create the User Stories of one EPIC (HTML first, Word later) from the epic, FRD, screens, IA workflows and HLD. Lean template, Frontend / Backend / Integration split, one interface contract per API call with one owner, story size, test slots (Jest, pytest, Playwright) and an RTM trace block. Generic - works for any <CLIENT> project that went through the create-epics skill. Version 1.4 (28 Dec 2026: two ways of sizing - with or without an estimation workbook; checker no longer reads the epic's RTM appendix as criteria; renderer prints the story set's revision line and the high-fidelity pages; v1.3 and earlier in archive/). Version 1.3 (27 Nov 2026: security criteria per story with OWASP codes, security test slot `S`, `--require-security` check; v1.2 and earlier in archive/). Version 1.1 added the optional story field `wf_steps`; v1.2 added the high-fidelity input.
 ---
 
-# create-user-stories (v1.3)
+# create-user-stories (v1.5)
 
 Replaces `FINAL-SKILL-04-create-user-stories-v2.md` for projects that follow the pipeline
 `FRD -> EPICS -> USER STORIES -> LLD (+pseudo-code) -> SUB-TASKS -> sprint plan`.
@@ -39,6 +39,10 @@ Left to later steps on purpose: source file, class and method names, sub-task li
 - **Basis**: Stated, Mixed or Suggested. Text starting with `{blue}` is Suggested by <CLIENT>-facing team - client to confirm; everything else is stated or agreed.
 
 ## Size
+**Two ways, chosen by `sizing.mode` in stories.json** (added v1.4; more ways may follow as other kinds of project need them):
+1. `"workbook"` (default; an estimation workbook exists): the epic's hours come from the workbook as described below; the page shows the workbook baseline.
+2. `"no-estimate"` (no estimation done yet): points only are real. Hours use a clearly named placeholder rate per screen (`fe_hours_per_screen`, `be_hours_per_screen`; say where the rate comes from in `baseline`) so the stories can be compared; the page states that no estimation exists and that the hours are replaced when it does. When the estimate arrives, change `mode` to `workbook`, fill the workbook numbers and re-render; story points stay.
+Set `meta.revision` (for example `v0.1 - 28 Dec 2026 - first draft`) - the page prints it as the revision history. Story field `hf` ([{file, states[]}]) is printed as "High-fidelity pages" in the references.
 Low / Medium / High per story = 1 / 2 / 3 points. The epic's hour allowance comes from the estimation workbook (screens × (front-end hours + back-end hours per screen at the chosen complexity)) and is shared out by points. Show the Low / Medium / High scenarios and an **Observation** if the allowance looks too small or too large against the detail. Hours are indicative until the sprint plan is agreed. A pure test-pack story carries no build hours (its effort sits in the Testing line).
 
 ## Test plan (TDD, test first)
@@ -69,6 +73,12 @@ FRD requirement · epic · story · workflow · screen · acceptance criteria ·
 - Story IDs are permanent (`US-<EPIC short>-nnn`); a withdrawn story keeps its ID.
 - Keep the skill client-agnostic; client names and URLs come from the project files.
 
+## Lessons from the second pilot (EPIC-CUS-01, v1.4)
+- 77 epic criteria gave 11 stories (4 FE, 6 BE, 1 INT) and 7 contracts. A story set for one epic is about 85 KB of JSON: generate it with a small builder script, check after every 3-4 stories.
+- All story fields must be non-empty; frontend stories need `entities`; write `TBD-Future`, never a bare TBD; use `sec_none` with a reason.
+- A contract no screen calls yet is marked `internal`; gaps between the HF page, the epic and the contract are written into the story as a blue suggestion or a TBD reference, never decided silently.
+- Epics that share a contract: the owner epic's stories are written first.
+
 ## Lessons from the pilot (EPIC-ADM-01)
 - 3 screens and 34 epic criteria gave 18 stories (8 Frontend, 8 Backend, 2 Integration) and 18 contracts; the checker found the set complete on the first run, and failed correctly when a story was removed.
 - Slicing Frontend and Backend separately makes contract ownership visible; most "whose job is it" questions disappear.
@@ -89,3 +99,8 @@ Every front-end story names the **HF screen(s) and states** it must match (file 
 
 ## Prevention questions in every story (added 30 Nov 2026)
 The story template asks, and the answer is written into the story's rules or the acceptance criteria: (1) Which identifiers does the route take in the path, and what is a valid one? (2) Does the screen have a form that carries a credential or personal data (then it is sent as POST and never shown in the address)? (3) Does the story write more than one row (then a rollback test is an acceptance criterion)? (4) Does it compare dates (then the shared day helper and a clock test)? (5) Can a call arrive after the user has chosen to end the session? These come from the root causes of earlier defects (skill `analyse-defect-trends`).
+
+## Notes added in v1.5
+
+- A story may list contracts owned by a story of ANOTHER epic in `uses_external` (the text starts with the contract id, a note on the owner may follow). The checker verifies the shape only; such a story counts as using a contract. The HTML shows them as "Contracts of other epics".
+- The optional `phase` field of a story is printed in the HTML.

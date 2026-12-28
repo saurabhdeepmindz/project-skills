@@ -112,7 +112,8 @@ def views(**v):
 
 def states(*s):
     """states(('list', 'List'), ('ret', 'Return', 'list', 'retM')) -> the data-states string."""
-    return '|'.join(':'.join(x) for x in s)
+    enc = lambda x: x.replace('%', '%25').replace(':', '%3A').replace('|', '%7C')   # v1.1: a label may contain a colon or a bar
+    return '|'.join(':'.join([x[0], enc(x[1])] + list(x[2:])) if len(x) > 1 else x[0] for x in s)
 
 
 def page(file, title, nav, sid_, wf, states_, main, modals='', js='', css='', desc=''):

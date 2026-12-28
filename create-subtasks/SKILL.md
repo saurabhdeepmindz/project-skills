@@ -73,3 +73,10 @@ Each sub-task card carries the rows that come from the defects of earlier projec
 - **Identifiers in the path** (for a route): the format of each identifier and the shared pipe that refuses a bad one; the route is added to the hostile-input sweep and to the company-scope manifest.
 - **Credential question** (for a screen with a form): does the form carry a code, a password or an e-mail address? If yes: `method="post"` and the markup test.
 - **Late call** (for a sign-out or an end of session): what happens to a call that is still on its way.
+
+## Notes added in v1.5 (from the 23-epic run)
+
+- Read the HF references of a story in every line form the LLD uses (see create-epic-lld v1.5); take UX ids from the real state keys of the HF page.
+- Cross-story controls: a security criterion built by another story's card is listed as "Also proved here, built in another card" with that card id.
+- Test pack owner: by default the first controller or page card of the story owns the test pack when the LLD reserves no test-pack id (recorded as a decision for the team).
+- Prevention rows are written by rule (one per OWASP code the story claims), never by hand per card.

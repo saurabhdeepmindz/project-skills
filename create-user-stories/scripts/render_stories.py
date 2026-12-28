@@ -155,9 +155,12 @@ figcaption{{font-size:12.5px;color:#445;margin-top:4px;text-align:left}}.note{{c
     ap_("<h2 id='size'>2. Size</h2>")
     ap_("<ul>"
         f"<li>Relative size per story: Low = {pts['Low']} point, Medium = {pts['Medium']}, High = {pts['High']}.</li>"
-        f"<li>Hours are the epic's allowance from the estimation workbook ({html.escape(sz['baseline'])}: {sz['screens']} screens × "
+        + (f"<li>Hours are the epic's allowance from the estimation workbook ({html.escape(sz['baseline'])}: {sz['screens']} screens × "
         f"(front end {sz['fe_hours_per_screen']} h + back end {sz['be_hours_per_screen']} h) = <b>{epic_hours:.1f} h</b>), shared out by points.</li>"
-        "<li>Hours are indicative until the sprint plan is agreed.</li></ul>")
+        if sz.get('mode', 'workbook') == 'workbook' else
+        f"<li><b>No estimation has been done yet.</b> Hours use a placeholder rate ({html.escape(sz['baseline'])}: {sz['screens']} screens × "
+        f"(front end {sz['fe_hours_per_screen']} h + back end {sz['be_hours_per_screen']} h) = {epic_hours:.1f} h) only to show the relative weight; they are replaced by the workbook's allowance when the estimate exists.</li>")
+        + "<li>Hours are indicative until the sprint plan is agreed.</li></ul>")
     ap_(table(["Scenario", "Front end h / screen", "Back end h / screen", f"Epic total ({sz['screens']} screens)"], sz["reference"]))
     if sz.get("observation"):
         ap_(f"<p class='note'><b>Observation:</b> {inline(sz['observation'])}</p>")
@@ -207,6 +210,9 @@ figcaption{{font-size:12.5px;color:#445;margin-top:4px;text-align:left}}.note{{c
             ["IA workflow", s["workflow"]],
             *([["Workflow steps covered", s["wf_steps"]]] if s.get("wf_steps") else []),
             ["Screens", ", ".join(s["screens"]) or "none (no screen)"],
+            *([["Phase", s["phase"]]] if s.get("phase") else []),
+            *([["Contracts of other epics", ", ".join(s["uses_external"])]] if s.get("uses_external") else []),
+            *([["High-fidelity pages", "; ".join(f"{h['file']} ({', '.join(h.get('states', []))})" for h in s["hf"])]] if s.get("hf") else []),
             ["Epic acceptance criteria", ", ".join(sorted({x[1] for x in s['ac']}))],
             *([["Security (OWASP)", "; ".join(f"{k}: {', '.join(v)}" for k, v in sorted(s["owasp"].items()))]] if s.get("owasp") else []),
             *([["Security criteria", "none: " + s["sec_none"]]] if s.get("sec_none") else []),
@@ -259,7 +265,7 @@ figcaption{{font-size:12.5px;color:#445;margin-top:4px;text-align:left}}.note{{c
             ", ".join(s["frd"]), m["epic_id"], s["id"], s["workflow"], ", ".join(s["screens"]) or "—",
             ", ".join(clean(x[0]) for x in s["ac"]), "(LLD step)", "(sub-task step)", "(after test run)"]]))
         ap_("<h4>18. Indicative class or component (from the epic, section 9c; the LLD fixes the final name)</h4>" + f"<p>{inline(s['cls'])}</p>")
-        ap_("<h4>19. Revision history</h4><p>v0.1 — 24 Nov 2026 — first draft.</p></div>")
+        ap_("<h4>19. Revision history</h4><p>" + html.escape(m.get('revision', 'v0.1 — first draft')) + "</p></div>")
 
     ap_("</div></body></html>")
     out = Path(a.out_dir)

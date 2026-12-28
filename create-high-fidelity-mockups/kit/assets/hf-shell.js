@@ -63,7 +63,7 @@
 
   // ---------- states: "id:Label[:view[:modal]]"
   var bd = document.body.dataset;
-  var STATES = (bd.states || '').split('|').filter(Boolean).map(function (x) { var p = x.split(':'); return {id: p[0], label: p[1] || p[0], view: p[2] || '', open: p[3] || ''}; });
+  var STATES = (bd.states || '').split('|').filter(Boolean).map(function (x) { var p = x.split(':'); var dec = function (v) { try { return decodeURIComponent(v || ''); } catch (e) { return v || ''; } }; return {id: p[0], label: dec(p[1]) || p[0], view: p[2] || '', open: p[3] || ''}; });
   var curState = '';
   function views() { return [].slice.call(document.querySelectorAll('[data-view]')); }
   function state(id) {

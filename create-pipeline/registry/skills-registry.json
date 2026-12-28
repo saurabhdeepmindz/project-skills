@@ -1,5 +1,5 @@
 {
- "registry_version": "1.4",
+ "registry_version": "1.6",
  "note": "Generic master list. Location is a skill folder relative to the skills root (the folder that holds create-pipeline). No customer, path or project data belongs here; per-project status lives in the project's pipeline-state.json.",
  "phases": {
   "0": "Project setup",
@@ -99,19 +99,20 @@
   },
   {
    "id": "S40",
-   "phase": "A",
-   "title": "API contract (OpenAPI) and contract versioning (placeholder skill, content to be defined)",
+   "phase": "D",
+   "title": "API contract (OpenAPI / Swagger) and contract versioning",
    "kind": "skill",
    "skill": "create-openapi-contract",
    "location": "create-openapi-contract",
    "needs": [
-    "S03"
+    "S03",
+    "S13"
    ],
    "applies_to": [
     "api",
     "sdk"
    ],
-   "done_check": "To be defined"
+   "done_check": "Contract file passes check_contract.py; register written; Swagger page opened; epics and stories will name contract IDs"
   },
   {
    "id": "S05",
@@ -182,7 +183,7 @@
   {
    "id": "S37",
    "phase": "C",
-   "title": "System guide (design system): adopt the default, swap the brand, build and publish the Storybook; before the high-fidelity mock-ups (draft skill)",
+   "title": "System guide (design system): adopt the default, swap the brand, build and publish the Storybook (always, with or without a front end); before the high-fidelity mock-ups (draft skill)",
    "kind": "skill",
    "skill": "create-system-design",
    "location": "create-system-design",
@@ -190,7 +191,7 @@
     "S03",
     "S09"
    ],
-   "done_check": "Guide opens; token names unchanged; contrast check passes; Storybook built or deferred (no front end); published copy opens"
+   "done_check": "Guide opens; token names unchanged; contrast check passes; Storybook built and its stories draw (with no front end: standalone under docs/SystemDesign/storybook; deferring it is not allowed); published copy opens"
   },
   {
    "id": "S10",
@@ -262,7 +263,7 @@
    "needs": [
     "S04"
    ],
-   "done_check": "Structure checker reports 0 findings"
+   "done_check": "Structure checker reports 0 findings; with a front end, Storybook is installed and npm run build-storybook succeeds (a standalone design-system Storybook has been moved into it)"
   },
   {
    "id": "S41",
@@ -309,7 +310,8 @@
    "skill": "create-epics",
    "location": "create-epics",
    "needs": [
-    "S08"
+    "S08",
+    "S40"
    ],
    "done_check": "Epics issued"
   },

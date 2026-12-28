@@ -3,7 +3,7 @@ name: prd-from-lld
 description: Story-driven replacement of the generic /prd command for projects that follow FRD -> EPICS -> STORIES -> LLD -> SUB-TASKS. Takes one story ID, copies that story's pseudo-code from the LLD folder into the source repository (only /prd copies), and writes the sprint PRD and TASKS from the sub-task document. Client-agnostic. Version 1.6 (27 Nov 2026: security and test-data lines in every task, security results folder, defect sprint mode; v1.5 in archive/, which also holds v1.0 to v1.2). The earlier title said v1.5 while this description said 1.3; both now say 1.6.
 ---
 
-# prd-from-lld (v1.10)
+# prd-from-lld (v1.11)
 
 Use as `/prd <STORY-ID>` (for example `/prd US-ADM01-017`). The generic `/prd` asks questions and invents tasks. Here the answers already exist in the story, the LLD and the sub-task document, so **ask only for what is missing**.
 
@@ -115,3 +115,6 @@ In `/prd DEFECTS` the collect step also checks, for every defect, that the RCA c
 
 ## Step S31 task in every front-end sprint (added 28 Dec 2026, v1.10)
 Every TASKS file of a sprint that touches a screen, a shared component or a stylesheet, **including a defect sprint**, has a task "Step S31: HF fidelity check of all built screens and the production build" just before the closing regression (`check-hf-fidelity`, section "Pipeline step S31"). If the project has no UX harness yet, a task that builds it comes right after the baseline. A sprint without these tasks is incomplete.
+
+## Storybook in front-end sprints (added 28 Dec 2026, v1.11)
+A front-end TASKS file lists, in the task of each screen or shared component, its stories (one per HF state) as a file of that task. If the project has no Storybook, the first task after the baseline sets it up (`create-project-structure`); it is never planned for "later".

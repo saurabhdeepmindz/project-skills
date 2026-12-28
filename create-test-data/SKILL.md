@@ -44,3 +44,4 @@ Pipeline: `TEST CASES -> TEST DATA (this skill) -> /test`. A test case names its
 ## Versions
 v1.1 (11 Dec 2026): wording for tenants and actors besides companies; sample-files set and generator; seeding through the OpenAPI contract with dry run; `runOrder`, `as`, `after`; check script; `--phase planning`; templates; tests. v1.0 is in `archive/v1.0/`.
 v1.0 (30 Nov 2026): first version (accounts, companies and years, states, masters, volumes; seed and reset scripts).
+| 1.2 | 27 Dec 2026 | Several contract files: merge first (`create-openapi-contract/scripts/merge_contracts.py`); items the API cannot create go into the set's `notes` and show as not seedable in the index |

@@ -30,7 +30,7 @@ These are the rules the skill and the two checkers enforce. IDs: **G** general, 
 | F9 | A client-state store (Zustand or similar) holds client-only state; never a copy of a server list. |
 | F10 | Forms use a form library and a schema in `schemas/`, named `<thing>Schema.ts`. |
 | F11 | Styling follows the project's design system and tokens; no CSS modules. **[checked: no `.module.css`]** |
-| F12 | Every shared building block (`src/components/*`) has a Storybook story (or the project's equivalent). |
+| F12 | Storybook is set up with the project, and every shared building block (`src/components/*`) has a story (`stories/<area>/<Name>.stories.tsx`). Screen components get one story per state of their mock-up (skill `dev-from-lld`). `"stories": false` in `structure.config.json` turns the check off, only with the owner's agreement and a named equivalent. **[checked: setup and shared stories]** |
 | F13 | **File names:** component `PascalCase.tsx`; hook `useThing.ts` or `<feature>.keys.ts`; service `thing.service.ts`; types `thing.types.ts`; schema `thingSchema.ts`. **[checked for hooks, types, schemas and services]** |
 | F14 | No loose file in a feature root except `index.ts`; helpers go to `utils/` or `constants/`. **[checked]** |
 | F15 | Test folders: unit tests beside the code or in `tests/unit`; browser journeys in `tests/e2e`; visual checks in `tests/visual`. |
@@ -72,6 +72,7 @@ These are the rules the skill and the two checkers enforce. IDs: **G** general, 
 | A load or save hook | `features/<f>/hooks/useThing.ts` |
 | A form's rules | `features/<f>/schemas/thingSchema.ts` |
 | A TypeScript shape | `features/<f>/types/thing.types.ts` |
+| A new program (API, worker, scheduler, gateway, command tool) | `new_item.py app <name> --kind ...` -> `apps/<name>/src/main.ts`, `module.ts`, folders for its kind |
 | A new API endpoint | `apps/<app>/src/controllers/<module>/<thing>.controller.ts` + DTO + one service call |
 | A business rule | `libs/<domain>/src/services/<thing>.service.ts` |
 | A database read or write | `libs/<domain>/src/repositories/<entity>/` |

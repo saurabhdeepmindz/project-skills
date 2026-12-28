@@ -29,3 +29,8 @@ Each of these cost time once. The skill's rules and scripts now prevent them; ke
     `need` (a role), not separate shells.
 14. **The demo date mattered**: "today" in notifications and due states must agree across sets. -> `today` in
     `hf-project.json`.
+15. **The hand-over listed one screen per menu item, so the plan covered 25 of 49 screens.** -> `plan_from_handover.py` now uses the full `ia` map of each screen; check the screen count of the plan against the wireframe list before building.
+16. **A colon in a state label split the label** (`data-states` uses colons). -> the kit encodes colons and bars in labels (`%3A`, `%7C`); do not replace them by look-alike characters.
+17. **Builders working in parallel, each with its own sample data, disagreed** (stage names Learn/Check/Earn against Awareness/Education/Assessment; 3 retries against no limit; serial format). -> the brief gives ONE sample-data file taken from the FRD and the agreed answers; names, counts and rules come from there only, and every conflict found is listed for the owner (a tracker row each), not decided on a page. Read the finished pages for contradictions before the owner reviews them.
+18. **The npm Playwright package is often not installed.** -> `shoot_states.py` does the same check with Playwright for Python; allow about 0.7 s per state (pages draw icons after load).
+

@@ -3,9 +3,12 @@ name: create-project-structure
 description: Create a feature, component, library, router or app in the right folder of a Next.js + NestJS project or of a Next.js + Python (FastAPI) project and check the structure rules (one folder per component, no loose files in a feature root, libraries in layers, controllers by module, import direction, cycles, ignore files). Client-agnostic. Works for full-stack projects, for back end and SDK first projects with no front end yet, and for projects that add the front end later. Use at the start of a project (init) and before adding any file whose place is not obvious.
 ---
 
-# create-project-structure (v1.7)
+# create-project-structure (v1.9)
 
 Client-agnostic. No project name, path or module code is inside the skill: the folder names and the author come from `structure.profile.json` of the project, and the rules are data (`structure.config.json`). Profiles shipped: `nextjs-nestjs` (feature-based front end, NestJS monorepo back end; rules in `rules/nextjs-nestjs.md`) and `nextjs-fastapi` (the same front end, Python back end in `apps/` and `libs/` with the same layers; rules in `rules/nextjs-fastapi.md`). Pick the profile with `init_structure.py --profile`.
+
+## Storybook from the first day (v1.9, rule F12)
+`init` sets up `.storybook/`, the `storybook` and `build-storybook` scripts and the lint ignore, and prints the `npm install -D` command: **run it, then `npm run build-storybook`, before the step is called done**. `new_item.py component <Name> --area <area>` creates the story with the component. The checker fails on a missing setup or story. Do not defer this because there are few or no screens. A project with no front end yet keeps its Storybook beside the design system (skill `create-system-design`) and moves it here when the front end starts.
 
 ## Where the code lives (v1.7): one `source-code/` folder
 All source code of a project sits in **one folder, `source-code/`**, at the project root: front end, back end, Python services, container, deploy and pipeline files, and the gate files (`Makefile`, `scripts/check.sh`, `CLAUDE.md` for developers, `.env.example`, `structure.profile.json`). Documents, to-do lists, site files and test reports stay outside it, so the code can be moved, built and scanned as one tree. Create the folder first (`mkdir <project>/source-code`), put or create `frontend/`, `backend/` and so on inside it, then:
@@ -14,6 +17,16 @@ python -I <skill>/scripts/init_structure.py --root <project> [--scaffold-root]  
 python -I <skill>/scripts/new_item.py --root <project>/source-code feature orders      # every later command uses source-code as its root
 ```
 `--source-root <name>` renames the folder; `--source-root .` keeps the older layout with the code at the project root (existing projects need no change). Paths printed by the skill and written into generated files (`check.sh`, `Makefile`, `CLAUDE.md`) are relative to `source-code/`. Documents that name code paths (LLD file tables, sub-tasks, pseudo-code headers) should therefore write them as `source-code/backend/...`.
+
+## Starting from the current Next.js and Nest starters (v1.8)
+Make the two base projects first, inside `source-code/` (the skill refuses a folder that does not exist):
+```
+npx create-next-app@latest frontend --ts --eslint --app --src-dir --no-tailwind --use-npm --import-alias "@/*" --disable-git --yes
+npx @nestjs/cli@latest new backend --package-manager npm --skip-git --strict
+python -I <skill>/scripts/init_structure.py --root <project> --profile nextjs-nestjs --author "<team>" --component-areas ui,layout,shared --scaffold-root
+```
+`init` then deals with the four things that used to fail on a new project: (1) the back-end checker is installed as `scripts/check-structure.cjs`, so it runs in the ES-module projects that new Nest starters make (an older project that already has `check-structure.js` and is not an ES-module project keeps it); (2) the untouched starter page and `page.module.css` of `create-next-app` are replaced by a placeholder page (rule F11 forbids CSS modules; a page you changed is left alone and the file is named); (3) a `.gitignore` is written at `source-code/` when none exists (rule G4); (4) apps of the NestJS profile are made with `new_item.py app <name> [--kind rest|worker|scheduler|gateway|command]`, which writes `apps/<name>/src/main.ts`, `module.ts` and only the folders that kind needs. After `init`, edit the `layers` of `backend/structure.config.json` to the project's layers before adding libraries.
+If the Nest starter writes its own `src/` (hello world), leave it until the first app is built; the checker does not look at it.
 
 ## What it does
 1. **init** (once per project): installs the two checkers and their configuration, an empty allow-list for each side, the npm scripts (`lint:structure`, and the existing `lint` script runs it) and `structure.profile.json`.
@@ -55,6 +68,7 @@ python -I <skill>/scripts/new_item.py --root <project> component OrderForm --fea
 python -I <skill>/scripts/new_item.py --root <project> component Chip --area ui
 python -I <skill>/scripts/new_item.py --root <project> lib billing --layer 2
 python -I <skill>/scripts/new_item.py --root <project> controller invoices --app main-api --module billing
+python -I <skill>/scripts/new_item.py --root <project> app customer-api [--kind rest|worker|scheduler|gateway|command]   # NestJS apps (v1.8)
 python -I <skill>/scripts/init_structure.py --root <project> --update      # replace the two checker scripts with this version
 ```
 - `--layer` is the index in `layers` of `<backend>/structure.config.json` (the profile: 0 base, 1 technical, 2 domain, 3 application core).
@@ -87,6 +101,8 @@ Folder names in a Python tree are `lower_snake_case`; the Node tree keeps kebab-
 `python -I scripts/test_skill.py` (32 cases; 7 of them for the v1.5 project shapes, runtimes and root scaffold; 11 of them for the Python profile: init, items pass, refused requests, every back-end rule named, cycles, allow-list, nothing overwritten. The 9 original cases: no client name inside the skill; init on a blank project; items pass the checkers; a rule-breaking request is refused with the rule; nothing is overwritten; the checkers name a broken rule). On a real project, read-only: `python -I scripts/test_skill.py --project <folder holding frontend and backend>` runs the checkers with the project's own configuration.
 
 ## Versions
+v1.9 (28 Dec 2026): Storybook from the first day. Rule F12 was written but not checked, so a project built its screens with no Storybook. `init` now sets it up, the checker fails on a missing setup or shared story, a new shared component gets its story, and `check.sh` builds Storybook. v1.8 is in `archive/v1.8/`. An existing project gets the check with `init --update` (its components without a story are then reported).
+v1.8 (27 Dec 2026): four fixes found when scaffolding a real project from the current starters: back-end checker installed as `.cjs` (works in ES-module Nest projects); the `create-next-app` demo page and `page.module.css` replaced (F11); `.gitignore` written when missing (G4); `new_item.py app` for the NestJS profile (`apps/<name>/src/...`); 4 more tests (36). v1.7 is in `archive/v1.7/`.
 v1.7 (14 Dec 2026): `--source-root` (default `source-code`): all source code in one folder; `.` keeps the old layout; 3 more tests (32). v1.6 is in `archive/v1.6/`.
 v1.6 (11 Dec 2026): `--no-database` for a Python tree that never touches the database; a documented way to keep a Python tree beside a Node tree (own root folder with `--backend .`); 2 more tests (29). v1.5 is in `archive/v1.5/`.
 v1.5 (9 Dec 2026): project shapes (back end first with `--frontend none`, front end added later, front end only); runtime libraries as data (`runtimes`, presets vision, documents, llm in `profiles/runtimes.json`; the v1.4 keys `inferenceLib` and `inferenceImports` still work); rule B16 and B18 reworded for any runtime (model, PDF, OCR, LLM client); new rules B19 and B20 for heavy work and uploaded files; `--scaffold-root` for the root gate files; the shipped profile no longer lists `ml_runtime` by default. v1.4 is in `archive/v1.4/`. Existing projects keep their own configuration and pass unchanged (checked on a real Python project).

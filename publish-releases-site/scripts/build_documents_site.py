@@ -26,6 +26,7 @@ Manifest keys (all paths are relative to the project root):
   module_table                         {"heading": "Modules", "glob": "docs/modules/*/MODULE-HOME.md", "epics_dir": "epics", "epic_prefix": "EPIC-"}  optional
 """
 import argparse, fnmatch, glob, json, os, re, shutil, subprocess, sys
+from urllib.parse import unquote
 
 DEFAULT_EXT = [".html", ".png", ".docx", ".csv", ".jpg", ".svg"]
 CSS = ("body{font-family:Segoe UI,Arial,sans-serif;max-width:980px;margin:2.5rem auto;padding:0 1rem;color:#1c2b2b}"
@@ -144,7 +145,7 @@ def main():
             h = mm.group(1)
             if h.startswith(("http", "mailto", "javascript")): continue
             chk += 1
-            if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), h))):
+            if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), unquote(h)))):
                 bad += 1
                 if bad <= 15: print("BROKEN", f.replace(out, ""), "->", h)
     print(f"copied {n}; links checked {chk} broken {bad}")

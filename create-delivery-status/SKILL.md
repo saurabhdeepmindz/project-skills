@@ -3,7 +3,7 @@ name: create-delivery-status
 description: Create and keep up to date DELIVERY-STATUS.md and .html for a project - pipeline steps done and open, one row per epic (stories, LLD, pseudo-code, sub-tasks, test cases), and once code is built the modules, releases and user stories built and pending. Run after every pipeline step and every sprint close. Client-agnostic; one script.
 ---
 
-# create-delivery-status (v1.4)
+# create-delivery-status (v1.5)
 
 Why it exists: the product owner wants one page that answers "where are we?" without reading the tracker, the run files or the
 module folders. The page is generated, never hand-written, so it cannot drift from the work.
@@ -25,7 +25,7 @@ Output: `docs/Pipeline/DELIVERY-STATUS.md` and `.html` (change with `--out`).
 
 ## What the page holds
 1. **Totals** - modules, stories built and pending, releases and sprints (closed sprints only), pace and estimate, planning totals.
-2. **Running now** - the open sprint (has `TASKS.md`, not marked closed in the release note), its next open task and story, and each story of the sprint with tasks done and status.
+2. **Running now** - the open sprint (has `TASKS.md`, not marked closed in the release note), its next open task and story, and each story of the sprint with tasks done and status. A sprint with no planned story (a defect sprint, e.g. S17.5) shows its open tasks and the defects of `docs/defects/DEFECT-REGISTER.csv` with `Fix sprint` equal to it, plus open defects with no sprint.
 3. **Modules (build order)** - per module: stories, built, pending, done %, releases used, next story.
 4. **Release, sprint and user story map** - one collapsible block per release: sprint, story, name, kind, status. Release notes win over the release plan.
 5. **User stories still to build** - by module, with release, sprint and status.

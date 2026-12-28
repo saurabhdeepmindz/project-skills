@@ -18,7 +18,7 @@ def title(p):
 
 def main(root, name):
     rows = []
-    for d in sorted(x for x in os.listdir(root) if os.path.isdir(os.path.join(root, x)) and not x.startswith(('.', '_'))):
+    for d in sorted(x for x in os.listdir(root) if os.path.isdir(os.path.join(root, x)) and not x.startswith(('.', '_')) and x != 'wireframes'):
         base = os.path.join(root, d); files = sorted(os.listdir(base))
         hf = [f for f in files if f.startswith('HF-') and f.endswith('.html')]
         png = [f for f in files if f.lower().endswith('.png')]
