@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6 (28 Dec 2026)
+New column "Code on GitHub" (Yes/No) on the story tables and a total in section 1, read from git. Rule: build, commit and push the page again after every push.
+
 ## 1.5 (28 Dec 2026)
 A sprint with no planned story (defect sprint) lists its defects and open tasks under "Running now". Decimal sprint names (S17.5) are read and sorted correctly.
 

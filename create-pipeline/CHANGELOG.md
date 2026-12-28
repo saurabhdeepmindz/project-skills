@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6 - 2026-12-28
+- `SKILL.md`: new section "Delivery status page": rebuilt during sprints and after every push; story tables show Code on GitHub (Yes/No) from git (`create-delivery-status` 1.6).
+
 ## 1.5 - 2026-12-28
 - Registry 1.6: S37 builds Storybook with or without a front end (no deferral); S14 done-check includes the Storybook build. `SKILL.md`: a step with a deferred part is not Done.
 

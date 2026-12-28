@@ -3,7 +3,7 @@ name: create-delivery-status
 description: Create and keep up to date DELIVERY-STATUS.md and .html for a project - pipeline steps done and open, one row per epic (stories, LLD, pseudo-code, sub-tasks, test cases), and once code is built the modules, releases and user stories built and pending. Run after every pipeline step and every sprint close. Client-agnostic; one script.
 ---
 
-# create-delivery-status (v1.5)
+# create-delivery-status (v1.6)
 
 Why it exists: the product owner wants one page that answers "where are we?" without reading the tracker, the run files or the
 module folders. The page is generated, never hand-written, so it cannot drift from the work.
@@ -30,6 +30,8 @@ Output: `docs/Pipeline/DELIVERY-STATUS.md` and `.html` (change with `--out`).
 4. **Release, sprint and user story map** - one collapsible block per release: sprint, story, name, kind, status. Release notes win over the release plan.
 5. **User stories still to build** - by module, with release, sprint and status.
 6. **Planning documents per epic**, 7. **Pipeline steps**, 8. **Project documents** (latest activity).
+
+**Code on GitHub (Yes/No)** is a column of the story tables (running now, release map, stories to build), with a total of built stories that are on GitHub. It is read from git, never typed: Yes when every code commit that names the story (`US-...` or `ST-...` in the message) is on the upstream branch and no code file tagged `@story` for it is uncommitted; for a story that no commit names, its tagged files must match the upstream branch. A skeleton (`@status pseudo`) is not written code. Not written, still a skeleton, not committed or not pushed gives No; outside a git repository the column shows a dash. The script makes no network call, so it shows the state as of the last push or fetch. So: commit messages of code name the story or the sub-task, and **after every push the page is built again, committed and pushed**.
 
 Story statuses: Done (sprint closed), Running, Built, sprint not closed, In sprint, waiting, Planned, Not in the plan.
 

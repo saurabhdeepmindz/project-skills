@@ -104,6 +104,9 @@ python scripts/pipeline.py refresh --state S        # re-read every skill's late
 python scripts/pipeline.py export  --state S
 ```
 
+## Delivery status page
+`init` writes `docs/Pipeline/delivery-status.json`, so `DELIVERY-STATUS.md` and `.html` (skill `create-delivery-status`) are built at once and after every tracker change. The sprint skills (`prd-from-lld`, `dev-from-lld`) build the page again after every task, sprint close and release gate, **and after every push**. Its story tables carry a **Code on GitHub (Yes/No)** column read from git, so code commit messages name the story (`US-...`) or the sub-task (`ST-...`).
+
 ## Adding or changing a step
 Edit `registry/skills-registry.json` (new id, never reuse one; set `needs`, `done_check`, `repeatable`). A skill that is not
 in the registry is not in the list. Keep the same skill in several rows when it runs more than once (for example Phase A and

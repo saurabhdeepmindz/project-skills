@@ -4,12 +4,13 @@
 @description Builds DELIVERY-STATUS.md and .html for any project that follows the pipeline layout:
   steps done and open (pipeline-state.json + skills registry), one row per epic (stories, LLD, pseudo-code, sub-tasks, test cases),
   and, once code is built, modules, releases and the user stories built and pending.
+  Each story row also says whether its code is on the remote repository (read from git, no network call).
   Reads only; writes the two output files. Client-agnostic: names come from the project files.
 Usage:
   python delivery_status.py --root <project root> [--state docs/Pipeline/pipeline-state.json] [--registry <skills-registry.json>]
                             [--out docs/Pipeline] [--order "PLT CUS ..."] [--title "<project title>"] [--audience "<who reads it>"] [--date YYYY-MM-DD]
 """
-import argparse, csv, glob, html, json, math, re, sys
+import argparse, csv, glob, html, json, math, re, subprocess, sys
 from datetime import date, datetime
 from pathlib import Path
 
@@ -119,6 +120,54 @@ def sprint_tasks(root):
     return out
 
 
+def git(root, *args):
+    """Output of a read-only git command, or None when git or the repository is not there."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=off", *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def story_ids(text):
+    """US-X-nnn named directly or through a sub-task id ST-X-nnn-YY-nn."""
+    return {f"US-{m[0]}-{m[1]}" for m in re.findall(r"\b(?:US|ST)-([A-Z]+\d+)-(\d{3})\b", text)}
+
+
+def is_code(path):
+    return not path.startswith("docs/") and not path.endswith((".md", ".html"))
+
+
+def on_remote(root):
+    """Story -> True when its code is on the upstream branch, False when some of it is not. A story with no code is left out;
+    None means this is not a git repository. Evidence: code commits whose message names the story, and code files tagged `@story`."""
+    top = git(root, "rev-parse", "--show-toplevel")
+    if top is None:
+        return None
+    top = Path(top.strip())
+    upstream = git(top, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
+    remote = set((git(top, "rev-list", upstream.strip()) or "").split()) if upstream else set()
+    out, named = {}, set()
+    for block in (git(top, "log", "--name-only", "--format=%x01%H%x02%B%x03", "HEAD") or "").split("\x01")[1:]:
+        sha, rest = block.split("\x02", 1)
+        message, files = rest.split("\x03", 1)
+        if any(is_code(f) for f in files.split("\n") if f):
+            for sid in story_ids(message):
+                named.add(sid)
+                out[sid] = out.get(sid, True) and sha in remote
+    dirty = {line[3:].split(" -> ")[-1].strip('"') for line in (git(top, "status", "--porcelain", "-uall") or "").splitlines()}
+    ahead = set((git(top, "diff", "--name-only", upstream.strip()) or "").split("\n")) if upstream else None
+    skeletons = set((git(top, "grep", "--untracked", "-I", "-l", "-E", "@status[[:space:]]+pseudo") or "").splitlines())
+    for line in (git(top, "grep", "--untracked", "-I", "-E", "@story[[:space:]]+US-") or "").splitlines():
+        path, text = line.split(":", 1)
+        if is_code(path):
+            for sid in story_ids(text):
+                # commits that name the story are the better evidence; for the others the tagged files must match the remote
+                pushed = path not in skeletons and path not in dirty and (sid in named or (ahead is not None and path not in ahead))
+                out[sid] = out.get(sid, True) and pushed
+    return out
+
+
 def defects(root):
     """Rows of the defect register, if the project has one."""
     f = root / "docs/defects/DEFECT-REGISTER.csv"
@@ -151,6 +200,7 @@ def build(root, a):
     built, rs, closed = releases(root)
     tasks = sprint_tasks(root)
     place = plan_map(root)
+    pushed = on_remote(root)
     for r in rs:  # the release notes win over the plan
         for sid, sp in row_ids((root / "docs/releases" / r / "RELEASE.md").read_text(encoding="utf-8")):
             place[sid] = (r, sp)
@@ -193,6 +243,9 @@ def build(root, a):
         nxt = next((x for x in tasks[sp] if not x[0]), None)
         return "Running" if d or (nxt and nxt[3] == i) else "In sprint, waiting"
 
+    def gh(i):
+        return "-" if pushed is None else ("Yes" if pushed.get(i) else "No")
+
     def cell(t):
         return t.replace("|", "/")
     pace = sum(1 for i in stories if i in built and built[i][0] in rels) / max(len(rels), 1)
@@ -203,6 +256,7 @@ def build(root, a):
          "## 1. Totals", "", "| Item | Count |", "|---|---|",
          f"| Modules | {len(mods)} (complete {complete}) |",
          f"| User stories in the plan | {total} |", f"| User stories built | {nb} |", f"| User stories pending | {total - nb} |",
+         f"| Built stories with code on GitHub | {'-' if pushed is None else f'{sum(1 for i in stories if i in built and pushed.get(i))} of {nb}'} |",
          f"| Releases cut so far | {(str(len(rels)) + ' (' + rels[0] + ' to ' + rels[-1] + ')') if rels else '0 (none yet)'} |",
          f"| Sprints built so far | {(str(len(sprints)) + ' (' + sprints[0] + ' to ' + sprints[-1] + ')') if sprints else '0 (none yet)'} |",
          f"| Stories per release so far | {('%.1f' % pace) if rels else '-'} |",
@@ -217,6 +271,7 @@ def build(root, a):
          f"| Sub-task documents / cards | {sum(e['subs'] for e in epics)} / {sum(e['cards'] for e in epics)} |",
          f"| Test cases proposed / automated | {sum(e['tc'] for e in epics)} / {sum(e['auto'] for e in epics)} |", "",
          "The estimate is stories pending divided by the pace so far. It is a guide, not a plan: security packs and client screens (built last) change the pace. Two sprints make a release.", "",
+         "**Code on GitHub:** Yes means all the code of the story is on the remote branch (as of the last push or fetch from this computer); No means it is not written yet, not committed or not pushed.", "",
          "## 2. Running now", ""]
     if not running:
         nxt = sorted({place[i] for i in stories if i in place and i not in built} | {(r, sp) for r in rs for sp in rs[r] if sp not in closed}, key=lambda p: num(p[1]))  # a defect sprint (S17.5) has no stories
@@ -252,8 +307,8 @@ def build(root, a):
             who = f"{t[3]} {stories[t[3]]['name']}" if t[3] in stories else "none, this is a sprint level task"
             now = f"Next open: Task {t[1]} ({t[2].split(':')[0]}). Story being worked on: {who}."
         L += [f"**Release {rr}, sprint {sp}:** {d} of {len(tasks[sp])} tasks done. {now}", "",
-              "| Story | Name | Kind | Tasks done | Status |", "|---|---|---|---|---|"]
-        L += [f"| {i} | {cell(stories[i]['name'])} | {stories[i]['type']} | {of_story(i)[0]} of {of_story(i)[1]} | {status(i)} |" for i in ids] + [""]
+              "| Story | Name | Kind | Tasks done | Status | Code on GitHub |", "|---|---|---|---|---|---|"]
+        L += [f"| {i} | {cell(stories[i]['name'])} | {stories[i]['type']} | {of_story(i)[0]} of {of_story(i)[1]} | {status(i)} | {gh(i)} |" for i in ids] + [""]
     L += ["## 3. Modules (build order)", "",
          "| Order | Module | Stories | Built | Pending | Done | Releases used | Next story |", "|---|---|---|---|---|---|---|---|"]
     pend = {}
@@ -283,14 +338,14 @@ def build(root, a):
         state = "Done" if dn == len(rows) else ("Running" if live else ("In progress" if dn else "Planned"))
         name = f"Release {r}" if r != "-" else "Not in the release plan"
         L += [f"<details id='rel-{r}'{' open' if live else ''}><summary>{name} | sprints {sps} | {dn} of {len(rows)} stories done | {state}</summary>",
-              "", "| Sprint | Story | Name | Kind | Status |", "|---|---|---|---|---|"]
-        L += [f"| {sp} | {i} | {cell(stories[i]['name'])} | {stories[i]['type']} | {status(i)} |" for _, sp, i in rows]
+              "", "| Sprint | Story | Name | Kind | Status | Code on GitHub |", "|---|---|---|---|---|---|"]
+        L += [f"| {sp} | {i} | {cell(stories[i]['name'])} | {stories[i]['type']} | {status(i)} | {gh(i)} |" for _, sp, i in rows]
         L += ["", "</details>"]
     L += ["", "## 5. User stories still to build", ""]
     for m in mods:
         if pend[m]:
-            L += [f"### {m} ({len(pend[m])} pending)", "", "| Story | Name | Kind | Release | Sprint | Status |", "|---|---|---|---|---|---|"]
-            L += [f"| {i} | {cell(stories[i]['name'])} | {stories[i]['type']} | {place.get(i, ('-', '-'))[0]} | {place.get(i, ('-', '-'))[1]} | {status(i)} |" for i in pend[m]] + [""]
+            L += [f"### {m} ({len(pend[m])} pending)", "", "| Story | Name | Kind | Release | Sprint | Status | Code on GitHub |", "|---|---|---|---|---|---|---|"]
+            L += [f"| {i} | {cell(stories[i]['name'])} | {stories[i]['type']} | {place.get(i, ('-', '-'))[0]} | {place.get(i, ('-', '-'))[1]} | {status(i)} | {gh(i)} |" for i in pend[m]] + [""]
     L += ["## 6. Planning documents: what exists for each epic", "",
           "| Module | Epic | Stories (BE / FE / INT) | LLD | Pseudo-code files | Sub-task docs | Cards | Test cases | Automated | Built |", "|---|---|---|---|---|---|---|---|---|---|"]
     for e in sorted(epics, key=lambda e: (mods.index(e["mod"]), e["epic"])):
@@ -324,7 +379,7 @@ CSS = ("body{font:14px Segoe UI,Arial;margin:24px;max-width:1300px}table{border-
        ".Done{background:#e3f6e3}.Deferred{background:#f3f3f3}"
        "td.st-done{background:#e3f6e3}td.st-run{background:#ffe9a8;font-weight:600}td.st-built{background:#dceeff}td.st-wait{background:#fff7dd}"
        "summary{cursor:pointer;padding:6px 8px;border:1px solid #ccc;background:#f7f7fb;margin-top:4px;font-weight:600}")
-STATUS_CLASS = {"Done": "st-done", "Running": "st-run", "Built, sprint not closed": "st-built", "In sprint, waiting": "st-wait"}
+STATUS_CLASS = {"Yes": "st-done", "Done": "st-done", "Running": "st-run", "Built, sprint not closed": "st-built", "In sprint, waiting": "st-wait"}
 # keeps the releases the reader opened or closed across the 60 second reload
 SCRIPT = ("<script>document.querySelectorAll('details[id]').forEach(function(d){var k='ds-'+d.id,v=sessionStorage.getItem(k);"
           "if(v!==null)d.open=v==='1';d.addEventListener('toggle',function(){sessionStorage.setItem(k,d.open?'1':'0')})})</script>")
