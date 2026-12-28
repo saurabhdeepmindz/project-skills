@@ -3,7 +3,7 @@ name: dev-from-lld
 description: Story-driven replacement of the generic /dev command. Picks the next task from sprints/vN/TASKS.md, writes the named test cases first (TDD), elaborates the copied pseudo-code, saves test results and screenshots with the sprint and release (docs/releases/R<n>/sprints/S<nn>/test-results), re-runs all earlier sprints and releases as regression, runs the security scan, and keeps the LLD in step with the code (living LLD). Client-agnostic. Version 1.5 (27 Nov 2026: a defined security gate with the secure coding baseline controls and their security tests, test data seeding, security results folder, defect handling; v1.4 in archive/, which also holds v1.0 and v1.1). The earlier title said v1.4 while this description said 1.2; both now say 1.5.
 ---
 
-# dev-from-lld (v1.10)
+# dev-from-lld (v1.11)
 
 Use as `/dev`. One task per run. Do not call the generic `dev` skill; follow this file.
 
@@ -108,3 +108,6 @@ The closing task of a sprint that touched a screen, a shared component or a styl
 - **Before the task closes** run `npm run build-storybook`, open the new or changed stories beside the HF page, and write `STORYBOOK: <n> stories checked against HF` in the task note. If they were not opened, write `NOT CHECKED`.
 - Storybook does **not** replace step S31: a story shows a component, it does not compare it. The pixel comparison and the production build still run.
 - If the project has no Storybook, stop and set it up first (`create-project-structure`); never carry on and note it as deferred.
+
+## A new screen is registered before it is done (added 28 Dec 2026, v1.11)
+The task of a screen is done only when: the page header says `@hf HF-<screen>.html` (or `@hf none`), the screen is in `tests/ux/hf-screens.ux.ts`, its stories exist, and the structure check passes with rule F20. Never switch F20 off or add a `notCompared` entry without the owner's written reason. Never write a `style` attribute where the content security policy refuses inline styles: use a style-sheet rule.

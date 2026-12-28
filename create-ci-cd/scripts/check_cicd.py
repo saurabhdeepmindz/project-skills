@@ -28,6 +28,11 @@ def main():
     else:
         for st in REQ:
             if "stage('%s')" % st not in jf: probs.append("Jenkinsfile has no stage %s" % st)
+        areas = s.get("areas", {}).get("node", [])
+        nexts = {v.get("context") for v in s.get("services", []) if v.get("kind") == "next"}
+        if any(a in nexts or a.split("/")[-1] == "frontend" for a in areas if a):
+            for cmd in ("npm run test:unit", "check-structure", "npm run test:ux", "npm run build-storybook"):
+                if cmd not in jf: probs.append("Jenkinsfile does not run %s for the front end (screen comparison and Storybook are part of every build)" % cmd)
         if SECRET.search(jf): probs.append("Jenkinsfile holds what looks like a secret value")
         if "credentials(" in jf.replace("withCredentials(", ""): probs.append("Jenkinsfile reads credentials outside withCredentials")
         for k, ac in s.get("criteria", {}).items():

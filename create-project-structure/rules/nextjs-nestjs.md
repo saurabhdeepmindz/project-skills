@@ -37,6 +37,7 @@ These are the rules the skill and the two checkers enforce. IDs: **G** general, 
 | F16 | Route groups are by shell (for example public, signed-in), not by role. |
 | F17 | Features are named by module, not by role. A piece shared by several modules lives in the feature that owns it and is exported through its `index.ts`. |
 | F18 | **The address (URL) of a page follows the menu and is written in one place.** Menu group, then page, then action or record, in lower case with no dash (for example `/users`, `/users/usermanagement`, `/users/usermanagement/new`, `/users/usermanagement/<id>/edit`). Every page address is a value of `ROUTES` in `src/constants/addressMap.ts`; links, buttons, redirects and menu items use `ROUTES`, never a typed address. A renamed address stays in `LEGACY_ADDRESSES` in the same file and redirects with HTTP 308, with one test for each row. API paths are not page addresses. **[checked when `routeMap` is set in the front-end configuration: a typed address of a guarded prefix outside the address map]** |
+| F20 | A screen with a mock-up is compared with it and has a story. Once one page names a mock-up (`@hf HF-<screen>.html`), every `page.tsx` names its mock-up or says `@hf none`; the mock-up is in `tests/ux/hf-screens.ux.ts`; a `*.stories` file uses the screen component. **[checked]** |
 
 ## Back end
 

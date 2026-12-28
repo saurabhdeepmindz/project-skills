@@ -3,7 +3,10 @@ name: create-ci-cd
 description: Create the build pipeline and container files of a project from one settings file: Jenkinsfile (standard) with an optional GitHub Actions workflow of the same stages, secret-scan and dependency-update settings, one Dockerfile per service, a developer compose file, a branch-rules reader, and a check script. Builds and scans up to the release images; it does not deploy. Version 1.0 (12 Dec 2026).
 ---
 
-# create-ci-cd (v1.0)
+# create-ci-cd (v1.1)
+
+## Front-end screen checks (v1.1, added 28 Dec 2026)
+A project with a front end gets the stage `screenChecks`: front-end unit tests, structure check (rule F20: every screen with a mock-up is compared with it and has a story), production build, `test:ux` (comparison with the high-fidelity mock-ups, skill `check-hf-fidelity`) and Storybook build. None of them may be skipped with `--if-present` or `|| true`. The stage uses `playwright_image` of `cicd.settings.json`; set it to the Playwright version of the project. A project that already has a hand-written pipeline: add the same steps to it and a test that they are there.
 
 Step S42 of the master list. Generic: no client or project names. The tool choice follows the project's HLD (build tool section); this skill's default is Jenkins with GitHub Actions as the alternative.
 

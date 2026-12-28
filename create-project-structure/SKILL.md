@@ -3,9 +3,12 @@ name: create-project-structure
 description: Create a feature, component, library, router or app in the right folder of a Next.js + NestJS project or of a Next.js + Python (FastAPI) project and check the structure rules (one folder per component, no loose files in a feature root, libraries in layers, controllers by module, import direction, cycles, ignore files). Client-agnostic. Works for full-stack projects, for back end and SDK first projects with no front end yet, and for projects that add the front end later. Use at the start of a project (init) and before adding any file whose place is not obvious.
 ---
 
-# create-project-structure (v1.9)
+# create-project-structure (v1.10)
 
 Client-agnostic. No project name, path or module code is inside the skill: the folder names and the author come from `structure.profile.json` of the project, and the rules are data (`structure.config.json`). Profiles shipped: `nextjs-nestjs` (feature-based front end, NestJS monorepo back end; rules in `rules/nextjs-nestjs.md`) and `nextjs-fastapi` (the same front end, Python back end in `apps/` and `libs/` with the same layers; rules in `rules/nextjs-fastapi.md`). Pick the profile with `init_structure.py --profile`.
+
+## Screens compared and storied (v1.10, rule F20)
+As soon as one page names a mock-up (`@hf HF-<screen>.html` in its header), the checker fails: a page with no `@hf` line; a mock-up missing from `tests/ux/hf-screens.ux.ts`; a screen component that no `*.stories` file uses. Configuration: `screens` in `structure.config.json` (`comparison`, `notCompared` with the owner's reason, or `false` with the owner's agreement). For an existing project: copy the new `check-structure.mjs` into its `scripts/`, add `@hf none` to pages without a mock-up, and close what the checker lists.
 
 ## Storybook from the first day (v1.9, rule F12)
 `init` sets up `.storybook/`, the `storybook` and `build-storybook` scripts and the lint ignore, and prints the `npm install -D` command: **run it, then `npm run build-storybook`, before the step is called done**. `new_item.py component <Name> --area <area>` creates the story with the component. The checker fails on a missing setup or story. Do not defer this because there are few or no screens. A project with no front end yet keeps its Storybook beside the design system (skill `create-system-design`) and moves it here when the front end starts.

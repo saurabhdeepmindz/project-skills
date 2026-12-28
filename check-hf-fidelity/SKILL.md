@@ -3,7 +3,7 @@ name: check-hf-fidelity
 description: Make the built screens match the project's high-fidelity (HF) mock-ups and prove it with a Playwright pixel comparison saved as screenshots in every sprint. Ports the HF stylesheets into the application in isolated form, maps each screen and state to its HF page, compares HF and app pixel by pixel, and feeds the result to the sprint, the release gate and the module completion test.
 ---
 
-# check-hf-fidelity (v1.2)
+# check-hf-fidelity (v1.3)
 
 Why it exists: a screen can pass every functional test and still look nothing like the design the customer signed off (found on 26 Nov 2026: the sign-in page was built from the acceptance criteria alone). This skill makes the HF mock-up a **required input of every front-end story** and makes the match a **test**, not an opinion.
 
@@ -64,3 +64,14 @@ Why: the comparison above was already required, yet sprints closed with "no brow
 5. **The production build passes** (for example `next build`). A screen that only runs in development mode has not been delivered.
 6. **Start the harness early.** If the project has no UX harness, building it is the first task of the sprint. If a project rule forbids the packages it needs, ask the owner before the sprint starts.
 7. **Record** `S31 HF fidelity: <n> screens, <n> passed, <n> accepted, <n> failed` (or `NOT CHECKED: <reason>`) in the sprint `summary.md` and in `RELEASE.md`. A failure that is not fixed in the sprint is logged as a defect.
+
+## Nobody has to look for differences by hand (added 28 Dec 2026, v1.3)
+The comparison only protects the screens that are in it, and only when something runs it. So three things are checked by machine, not by memory:
+
+1. **Every screen is in the list.** Each `page.tsx` names its mock-up in its header (`@hf HF-<screen>.html`, or `@hf none`). Structure rule **F20** (`create-project-structure`) fails a page whose mock-up is not in `tests/ux/hf-screens.ux.ts`, or whose screen component no story uses. An exclusion needs the owner's reason in `screens.notCompared` of `structure.config.json`.
+2. **The build runs it.** The pipeline runs, for the front end: unit tests, structure check, production build, `test:ux` and the Storybook build (`create-ci-cd`, stage `screenChecks`). A hand-written pipeline gets the same steps. A step that is skipped or allowed to fail does not count.
+3. **A test in the list reaches its state the way a customer does** (by clicking, then after a full page load), and waits until the screen runs before it clicks.
+
+Storybook does not replace this: it shows a component alone, without the page journey and without the security policy, so it cannot show a style the policy refuses or a value lost between pages (both were found this way in one project).
+
+**Still a person's job, and said so in the sprint summary:** states and languages that are not in the list, other screen sizes, the run against a real back end and a production build, and whether an accepted difference is right.

@@ -4,7 +4,7 @@
  *
  * @description
  * Structure checker of the front end. In plain words: reads the folders and the imports of `src` and fails when a rule of the structure document is broken (loose component file, kebab-case component folder, loose file in a feature root, wrong file name, a component or page that imports the HTTP client, a CSS module, import against the direction, import cycle between features, missing ignore entry). Known findings are listed in `structure-allowlist.json` with owner and reason; only new findings fail.
- * Rules are in `structure.config.json`; the numbers F2, F4, F6, F7, F8, F11, F12, F13, F14, F18, G3, G4 and G5 are those of Section 0 of the structure document.
+ * Rules are in `structure.config.json`; the numbers F2, F4, F6, F7, F8, F11, F12, F13, F14, F18, F20, G3, G4 and G5 are those of Section 0 of the structure document.
  *
  * @author  Project team
  * @version 0.1.0
@@ -40,6 +40,37 @@ function walk(dir, out = []) {
     else out.push(full);
   }
   return out;
+}
+
+/**
+ * F20. On as soon as one page names a mock-up (`@hf HF-<...>.html` in its header). Then every page names its mock-up or says
+ * `@hf none`; the mock-up of a page is in the screen comparison; and the screen component of the page is used by a story.
+ * Configuration (`screens` in structure.config.json): `comparison` (the file that lists the compared screens), `notCompared`
+ * ({ "HF-....html": "reason the owner accepted" }), or `false` to switch the rule off (only with the owner's agreement).
+ */
+function checkScreens({ R, config, rel, add, read }) {
+  if (config.screens === false) return;
+  const pages = walk(join(R, 'src/app')).filter((p) => /[\\/]page\.(tsx|jsx)$/.test(p)).map((path) => ({ path, text: read(path) }));
+  const named = (text) => (text.match(/@hf\s+([^\r\n]*)/) ?? [])[1];
+  if (!pages.some((p) => /^HF-/.test(named(p.text) ?? ''))) return;
+  const comparisonFile = config.screens?.comparison ?? 'tests/ux/hf-screens.ux.ts';
+  const comparison = existsSync(join(R, comparisonFile)) ? read(join(R, comparisonFile)) : '';
+  const stories = ['stories', 'src'].flatMap((d) => walk(join(R, d))).filter((p) => /\.stories\.(tsx|ts)$/.test(p)).map(read);
+  for (const { path, text } of pages) {
+    const tag = named(text);
+    if (tag === undefined) {
+      add('F20', rel(path), 'the page does not say which mock-up it shows: add "@hf HF-<screen>.html" to its header, or "@hf none"');
+      continue;
+    }
+    const file = (tag.match(/HF-[A-Za-z0-9._-]+\.html/) ?? [])[0];
+    if (!file) continue;
+    const gaps = [];
+    if (!comparison.includes(file) && !config.screens?.notCompared?.[file]) gaps.push(`no screen comparison: add ${file} to ${comparisonFile}`);
+    // The screen component: what the page imports from a feature, or a shared component that is not part of the frame.
+    const parts = [...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'@\/(?:features|components\/shared)\/[^']*'/g)].flatMap((m) => m[1].split(',').map((n) => n.trim()).filter((n) => /^[A-Z]/.test(n)));
+    if (parts.length && !stories.some((s) => parts.some((n) => new RegExp(`\\b${n}\\b|/${n}['/]`).test(s)))) gaps.push(`no story: no *.stories file uses ${parts.join(' or ')}`);
+    if (gaps.length) add('F20', rel(path), gaps.join('; '));
+  }
 }
 
 /** Find the structure problems of a front-end folder. Returns { violations, warnings, allowed, stale }. */
@@ -107,6 +138,9 @@ export function checkStructure({ root, config, allowlist = [] }) {
       }
     }
   }
+
+  // F20: a screen with a mock-up is compared with it and has a story, so that nobody has to look for differences by hand.
+  checkScreens({ R, config, rel, add, read });
 
   // F13: file names in hooks, types and schemas
   for (const f of features) {

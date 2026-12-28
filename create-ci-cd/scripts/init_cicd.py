@@ -26,12 +26,24 @@ def detect(root):
     return sv
 
 
+def front_areas(s):
+    """The node areas that are a front end: the context of a service of kind next, or a folder named frontend."""
+    node = [a for a in s["areas"].get("node", []) if a]
+    nexts = {v["context"] for v in s.get("services", []) if v.get("kind") == "next"}
+    return [a for a in node if a in nexts or a.split("/")[-1] == "frontend"]
+
+
+# v1.1: what a front end must pass in every build. Written without --if-present: a missing script must stop the build, not be skipped.
+# Storybook is last because its output folder inside the front end can make the unit tests run out of time.
+SCREEN_STEPS = ["npm ci", "npm run test:unit", "node scripts/check-structure.mjs .", "npm run build", "npm run test:ux", "npm run build-storybook"]
+
+
 def default_settings(root):
     return {
         "project_slug": os.path.basename(os.path.abspath(root)).lower().replace(" ", "-"),
         "registry": "REGISTRY_HOST/PROJECT",
         "node_image": "node:22", "python_image": "python:3.12", "docs_dir": "docs",
-        "repo_host": "github", "areas": {"node": ["backend", "frontend"], "python": ["ai"]},
+        "repo_host": "github", "playwright_image": "mcr.microsoft.com/playwright:v1.56.0-noble", "areas": {"node": ["backend", "frontend"], "python": ["ai"]},
         "services": detect(root),
         "criteria": {"A06-audit": "", "A06-lock": "", "A06-sbom": "", "A06-hash": "", "A06-rules": "", "A08-build": ""},
         "story": "", "lld_file": "",
@@ -50,6 +62,9 @@ def jenkinsfile(s):
     st.append("        stage('staticChecks') {\n            agent { docker { image '%s' } }\n            steps {\n%s\n%s\n            }\n        }" % (ni, per(node, "npm run lint --if-present"), per(node, "npm run typecheck --if-present")))
     st.append("        stage('unitTests') {\n            agent { docker { image '%s' } }\n            steps {\n%s\n            }\n        }" % (ni, per(node, "npm test --if-present")))
     st.append("        stage('build') {\n            agent { docker { image '%s' } }\n            steps {\n%s\n            }\n        }" % (ni, per(node, "npm run build --if-present")))
+    for a in front_areas(s):
+        steps = "\n".join("                    sh '%s'" % c for c in SCREEN_STEPS)
+        st.append("        stage('screenChecks') {\n            agent { docker { image '%s' } }\n            environment { UX_CHANNEL = 'chromium' }\n            steps {\n                dir('%s') {\n%s\n                }\n            }\n            post { always { archiveArtifacts artifacts: '%s/test-results/**/*.png', allowEmptyArchive: true } }\n        }" % (s.get("playwright_image", "mcr.microsoft.com/playwright:v1.56.0-noble"), a, steps, a))
     cl = "\n".join("                dir('%s') { sh \"npx --yes @cyclonedx/cyclonedx-npm --output-file ../component-list-%s-${params.RELEASE}.cdx.json\" }" % (a, a) for a in node)
     st.append("        stage('componentList') {\n            agent { docker { image '%s' } }\n            steps {\n%s\n                archiveArtifacts artifacts: 'component-list-*.cdx.json', allowEmptyArchive: true, fingerprint: true\n            }\n        }" % (ni, cl))
     st.append("        stage('dependencyAudit') {\n            agent { docker { image '%s' } }\n            steps {\n%s\n            }\n        }" % (ni, per(node, "npm audit --audit-level=high")))
@@ -114,6 +129,7 @@ def gha(s):
     node = s["areas"].get("node", [])
     return ("# Same stages as the Jenkinsfile (alternative tool). Written by create-ci-cd; not yet run.\nname: build\non: {pull_request: {}, push: {branches: [main]}}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: {node-version: 22}\n" +
             "".join("      - run: npm ci && npm run lint --if-present && npm run typecheck --if-present && npm test --if-present && npm run build --if-present && npm audit --audit-level=high\n        working-directory: %s\n" % a for a in node) +
+            "".join("      - run: npx playwright install --with-deps chromium && %s\n        working-directory: %s\n        env: {UX_CHANNEL: chromium}\n" % (" && ".join(SCREEN_STEPS), a) for a in front_areas(s)) +
             "      - uses: gitleaks/gitleaks-action@v2\n      - run: pip install semgrep && semgrep scan --config auto --severity ERROR --error --metrics=off .\n" +
             "".join("      - run: docker build -f docker/%s/Dockerfile -t %s/%s:${{ github.sha }} %s\n" % (v["name"], s["registry"], v["name"], v["context"]) for v in s["services"]))
 

@@ -129,6 +129,29 @@ class Blank(unittest.TestCase):
         (fe / ".storybook/main.ts").unlink()
         self.assertIn("F12  .storybook/main.ts", check().stderr)
 
+    def test_f20_a_screen_with_a_mock_up_needs_a_comparison_and_a_story(self):
+        fe = self.root / "frontend"
+        def write(rel, text):
+            (fe / rel).parent.mkdir(parents=True, exist_ok=True)
+            (fe / rel).write_text(text, encoding="utf-8")
+        def check():
+            return subprocess.run(["node", "scripts/check-structure.mjs", "."], cwd=fe, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(check().returncode, 0, check().stderr)  # no page names a mock-up yet: the rule is silent
+        page = "src/app/orders/page.tsx"
+        write(page, "/**\n * @hf HF-ORD-01-orders.html\n */\nimport { OrdersPage } from '@/features/orders';\nexport default function P() { return <OrdersPage />; }\n")
+        out = check().stderr
+        self.assertIn("F20  " + page, out)
+        self.assertIn("no screen comparison", out)
+        self.assertIn("no story", out)
+        for other in (fe / "src/app").rglob("page.tsx"):  # the other pages of the new project say that they have no mock-up
+            if other != fe / page:
+                other.write_text("// @hf none\n" + other.read_text(encoding="utf-8"), encoding="utf-8")
+        write("tests/ux/hf-screens.ux.ts", "screen('UX-ORD-01-main', 'HF-ORD-01-orders.html', '/orders');\n")
+        write("stories/screens/Orders.stories.tsx", "import { OrdersView } from '@/features/orders/components/OrdersPage';\n")
+        self.assertEqual(check().returncode, 0, check().stderr)
+        write("src/app/help/page.tsx", "export default function H() { return null; }\n")
+        self.assertIn("F20  src/app/help/page.tsx", check().stderr)  # a page that does not say is named
+
     def test_f18_a_typed_page_address_is_named_when_routemap_is_set(self):
         import json
         py(NEW, "--root", str(self.root), "feature", "orders")
