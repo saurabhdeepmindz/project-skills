@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7 - 2026-12-29
+- Registry 1.7: done-checks of S04, S14, S18, S28 and S29 require the HLD stack check (`create-epic-lld/scripts/check_stack.py`) and, for data work, a real database and startable apps.
+- `SKILL.md` v1.4: new section "When to call the stack check".
+
 ## 1.6 - 2026-12-28
 - `SKILL.md`: new section "Delivery status page": rebuilt during sprints and after every push; story tables show Code on GitHub (Yes/No) from git (`create-delivery-status` 1.6).
 

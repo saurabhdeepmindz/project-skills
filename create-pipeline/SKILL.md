@@ -1,9 +1,9 @@
 ---
 name: create-pipeline
-description: Show the master list of skills for a project (order, status, skill file location, latest version), let the user agree the sequence (reorder, defer, skip), ask "is it good to execute?", then run the skills one at a time and record each result. Use when the user asks for the pipeline, the master list or tracker of skills, "what is next", or to run the skills in sequence. Generic for any project. Version 1.3 (15 Dec 2026). Every change also writes an HTML view of the tracker.
+description: Show the master list of skills for a project (order, status, skill file location, latest version), let the user agree the sequence (reorder, defer, skip), ask "is it good to execute?", then run the skills one at a time and record each result. Use when the user asks for the pipeline, the master list or tracker of skills, "what is next", or to run the skills in sequence. Generic for any project. Version 1.4 (29 Dec 2026). Every change also writes an HTML view of the tracker.
 ---
 
-# create-pipeline (v1.3)
+# create-pipeline (v1.4)
 
 Why it exists: a project runs about thirty skills in a chain, some of them more than once, with manual steps between them
 (sending queries, sign-off, waiting for answers). Skills get new versions while a project is under way. This skill keeps
@@ -71,6 +71,20 @@ evidence. Add an item to `site-menu.json` when a step makes a new kind of docume
 
 **Audience check (at S50, before the first deploy).** Ask the owner, set by set, whether the customer may see it. Items marked `internal` in `site-menu.json` (Estimation and Reports by default: cost papers, comparisons with another team's code) are not published until the owner says yes and `approved` is set to `true`; the rebuild lists what was left out and why. Record the answers in the step's evidence. Re-ask when a new kind of internal paper is added. A page that holds a key or a private key stops the rebuild (nothing is deployed). The deploy is outward-facing: ask the owner
 once, at S50, for a standing go-ahead for this site; without it, ask at each step. Never put the token or password in a file the site serves.
+
+## When to call the stack check (added v1.4)
+
+`create-epic-lld/scripts/check_stack.py` (under the skills root; use the full path) proves that the libraries and database set-up of the HLD are used. It reads `<project>/docs/foundation/stack-map.json`. Call it at these steps without being asked; its result is part of the done-check and of the evidence recorded with `pipeline.py done`.
+
+| Step | When | Call | On FAIL |
+|---|---|---|---|
+| S04, S14 project structure | after the HLD exists: write or check the stack map; after scaffolding | `--files <source folder> --manifests` | install and set up what is missing before S14 is Done |
+| S18 epic LLD | after pass 2, per epic | `--files <pseudo-code folder> --lld <LLD md>` | fix the pseudo-code or the LLD |
+| S28 sprint PRD | after the pseudo-code copy, before the sprint files | `--files <pseudo-code folder> --lld <LLD md>` | back to S18 for that epic |
+| S29 develop | closing task of every sprint | `--files <source folder> --manifests` | a failure in a file of the sprint keeps it open; older ones are logged as defects |
+| release gate | the sprint that closes a release | `--files <source folder> --manifests` | no-go unless the owner accepts it in writing |
+
+`--root <project root>` is given in every call. `scripts/test_check_stack.py` is run only after a change to the check itself. A project without a stack map gets one at the next of these steps; it is never skipped silently: write `STACK: NOT CHECKED` in the evidence.
 
 ## Rules
 

@@ -1,5 +1,5 @@
 {
- "registry_version": "1.6",
+ "registry_version": "1.7",
  "note": "Generic master list. Location is a skill folder relative to the skills root (the folder that holds create-pipeline). No customer, path or project data belongs here; per-project status lives in the project's pipeline-state.json.",
  "phases": {
   "0": "Project setup",
@@ -83,7 +83,7 @@
    "needs": [
     "S03"
    ],
-   "done_check": "Structure document issued; structure profile valid"
+   "done_check": "Structure document issued; structure profile valid; docs/foundation/stack-map.json is agreed with the HLD technology stack when the HLD exists"
   },
   {
    "id": "S39",
@@ -263,7 +263,7 @@
    "needs": [
     "S04"
    ],
-   "done_check": "Structure checker reports 0 findings; with a front end, Storybook is installed and npm run build-storybook succeeds (a standalone design-system Storybook has been moved into it)"
+   "done_check": "Structure checker reports 0 findings; with a front end, Storybook is installed and npm run build-storybook succeeds (a standalone design-system Storybook has been moved into it); libraries of the HLD installed, database connected with a migration runner, every app starts and answers a health check, check_stack.py --root <project> --files <source folder> --manifests reports PASS"
   },
   {
    "id": "S41",
@@ -344,7 +344,7 @@
     "Pass 1: LLD",
     "Pass 2: pseudo-code"
    ],
-   "done_check": "LLD issued per epic"
+   "done_check": "LLD issued per epic; section 3a Libraries from the HLD in every LLD; after pseudo-code, check_stack.py --root <project> --files <pseudo-code folder> --lld <LLD md> reports PASS"
   },
   {
    "id": "S19",
@@ -479,7 +479,7 @@
     "S19"
    ],
    "repeatable": true,
-   "done_check": "Sprint PRD and tasks issued"
+   "done_check": "Sprint PRD and tasks issued; before the sprint files are written, check_stack.py --files <copied pseudo-code folder> --lld <LLD md> reports PASS; library installation, migration, model, repository, wiring and real-database test tasks are listed"
   },
   {
    "id": "S29",
@@ -492,7 +492,7 @@
     "S28"
    ],
    "repeatable": true,
-   "done_check": "Sprint stories built; tests green"
+   "done_check": "Sprint stories built; tests green; at each sprint close, check_stack.py --root <project> --files <source folder> --manifests run (no failure in files of the sprint, older ones logged as defects), migrations up and down and integration tests pass on a real database, each app of the sprint starts"
   },
   {
    "id": "S30",
