@@ -3,7 +3,7 @@ name: prd-from-lld
 description: Story-driven replacement of the generic /prd command for projects that follow FRD -> EPICS -> STORIES -> LLD -> SUB-TASKS. Takes one story ID, copies that story's pseudo-code from the LLD folder into the source repository (only /prd copies), and writes the sprint PRD and TASKS from the sub-task document. Client-agnostic. Version 1.6 (27 Nov 2026: security and test-data lines in every task, security results folder, defect sprint mode; v1.5 in archive/, which also holds v1.0 to v1.2). The earlier title said v1.5 while this description said 1.3; both now say 1.6.
 ---
 
-# prd-from-lld (v1.12)
+# prd-from-lld (v1.13)
 
 Use as `/prd <STORY-ID>` (for example `/prd US-ADM01-017`). The generic `/prd` asks questions and invents tasks. Here the answers already exist in the story, the LLD and the sub-task document, so **ask only for what is missing**.
 
@@ -121,3 +121,6 @@ A front-end TASKS file lists, in the task of each screen or shared component, it
 
 ## Screen checks are tasks, not memory (added 28 Dec 2026, v1.12)
 In a sprint that adds a screen, the task of the screen lists as its files: the `@hf` header of the page, the screen's entry in `tests/ux/hf-screens.ux.ts` and its stories. If the project's build pipeline does not yet run the front-end checks, or its structure checker has no rule F20, the first task after the baseline adds them (`create-ci-cd`, `create-project-structure`).
+
+## Delivery status page is kept current (added 28 Dec 2026)
+If `docs/Pipeline/delivery-status.json` exists, the page does **not** update by itself during a sprint (only `pipeline.py` tracker changes rebuild it). Run `create-delivery-status/scripts/delivery_status.py --root <docs root>` with the `order`, `title` and `audience` of that file **after the sprint files are written**, and commit `docs/Pipeline/DELIVERY-STATUS.md` and `.html` with that step's commit. A step is not closed while the page does not show it.

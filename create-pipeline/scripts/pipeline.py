@@ -287,6 +287,16 @@ def after(args, st, reg):
 
 
 # ---------- commands ----------
+def ensure_delivery_status_config(path, project):
+    """A new project gets DELIVERY-STATUS.md/.html from the start: write its config once, never overwrite it."""
+    folder = os.path.dirname(os.path.abspath(path))
+    cfg_path = os.path.join(folder, "delivery-status.json")
+    if not os.path.exists(cfg_path):
+        os.makedirs(folder, exist_ok=True)
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            json.dump({"order": "", "title": project, "audience": "the product owner and the delivery team, to follow what is done and what is left."}, f, indent=2)
+
+
 def cmd_init(a):
     reg = registry()
     root = a.skills_root or os.path.dirname(SKILL_DIR)
@@ -294,6 +304,7 @@ def cmd_init(a):
           "outputs_prefix": a.outputs_prefix or (re.sub(r"[^A-Za-z0-9]+", "", a.project) + "_Skill-Pipeline-Tracker"),
           "steps": {}, "plan": [], "plan_confirmed": False, "created": TODAY()}
     refresh_versions(st, reg)
+    ensure_delivery_status_config(a.state, a.project)  # before after(), so the first page is built at once
     after(a, st, reg)
     print("state written:", a.state)
 
