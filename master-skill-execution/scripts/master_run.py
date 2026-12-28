@@ -393,7 +393,7 @@ def parse_runs(runs_dir):
 
         def ids(label):
             m = re.search(r"^\| " + label + r"[^|]*\|([^|]*)\|", text, re.M)
-            return re.findall(r"S\d+", m.group(1)) if m else []
+            return re.findall(r"S\d+(?:\.\d+)?", m.group(1)) if m else []
         prof = re.search(r"^\| Project profile \|([^|]*)\|", text, re.M)
         runs.append(dict(id=rid, file=os.path.basename(f), plan=ids("In this run"), defer=ids("Deferred"), skip=ids("Skipped"),
                          na=ids("Not applicable"), profile=(prof.group(1).strip() if prof else ""),

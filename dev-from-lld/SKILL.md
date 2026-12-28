@@ -3,7 +3,7 @@ name: dev-from-lld
 description: Story-driven replacement of the generic /dev command. Picks the next task from sprints/vN/TASKS.md, writes the named test cases first (TDD), elaborates the copied pseudo-code, saves test results and screenshots with the sprint and release (docs/releases/R<n>/sprints/S<nn>/test-results), re-runs all earlier sprints and releases as regression, runs the security scan, and keeps the LLD in step with the code (living LLD). Client-agnostic. Version 1.5 (27 Nov 2026: a defined security gate with the secure coding baseline controls and their security tests, test data seeding, security results folder, defect handling; v1.4 in archive/, which also holds v1.0 and v1.1). The earlier title said v1.4 while this description said 1.2; both now say 1.5.
 ---
 
-# dev-from-lld (v1.8)
+# dev-from-lld (v1.9)
 
 Use as `/dev`. One task per run. Do not call the generic `dev` skill; follow this file.
 
@@ -98,3 +98,6 @@ Place every file where the project's structure rules say (one folder per compone
 
 ## Defect trend and security report at the close (added 30 Nov 2026, v1.8)
 The closing task of a release runs `analyse-defect-trends`: `defect_trend.py` and `security_report.py` on the register, saves the reports under `docs/reports/defects` and `docs/reports/security`, and copies their first lines (found this release, open, prevention actions that do not work) into the release gate table. A prevention action named in a task is built test-first like any other task (the check must fail on the faulty case, then pass).
+
+## Step S31 before a sprint closes (added 28 Dec 2026, v1.9)
+The closing task of a sprint that touched a screen, a shared component or a stylesheet runs `check-hf-fidelity` (its section "Pipeline step S31") and the production build. Show the banner `/dev checkpoint: HF FIDELITY CHECKED (n screens, n passed, n accepted)`. Never print it for a markup comparison or a run that did not happen; write `NOT CHECKED` and leave the sprint open for the owner.

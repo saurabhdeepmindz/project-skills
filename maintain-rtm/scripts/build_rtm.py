@@ -75,7 +75,7 @@ def load_index(docs: Path, epic: str):
     if not p.exists():
         return res
     for line in read(p).splitlines():
-        m = re.match(r"\|\s*(R\d+)\s*\|\s*(S\d+)\s*\|\s*([A-Z]+-[A-Z0-9]+-\d+)[^|]*\|\s*(.*)", line)
+        m = re.match(r"\|\s*(R\d+)\s*\|\s*(S\d+(?:\.\d+)?)\s*\|\s*([A-Z]+-[A-Z0-9]+-\d+)[^|]*\|\s*(.*)", line)
         if m:
             link = re.search(r"\]\(([^)]+)\)", m.group(4))
             res.setdefault(m.group(3), []).append((m.group(1), m.group(2), link.group(1) if link else ""))

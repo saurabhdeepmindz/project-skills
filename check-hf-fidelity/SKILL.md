@@ -3,7 +3,7 @@ name: check-hf-fidelity
 description: Make the built screens match the project's high-fidelity (HF) mock-ups and prove it with a Playwright pixel comparison saved as screenshots in every sprint. Ports the HF stylesheets into the application in isolated form, maps each screen and state to its HF page, compares HF and app pixel by pixel, and feeds the result to the sprint, the release gate and the module completion test.
 ---
 
-# check-hf-fidelity (v1.1)
+# check-hf-fidelity (v1.2)
 
 Why it exists: a screen can pass every functional test and still look nothing like the design the customer signed off (found on 26 Nov 2026: the sign-in page was built from the acceptance criteria alone). This skill makes the HF mock-up a **required input of every front-end story** and makes the match a **test**, not an opinion.
 
@@ -53,3 +53,14 @@ When the design shows a screen, a menu item, a button or a bell that a **later r
 2. A single route (`/coming-soon?feature=<name>`) and a link from every unbuilt menu item and every unbuilt control. The frame (menu, top bar) stays in place.
 3. A **Coming soon register** in the module's `HF-MAP.md` (feature, HF page, where it is linked from, the release that builds it). The release notes list what is new in the register each sprint.
 4. When a story builds the real screen, the real page replaces the placeholder at the same address, the register line is closed, and the screen gets its `UX-*` cases (they cannot exist before). A journey proves that the placeholder opens and leads back until it is replaced.
+
+## Pipeline step S31 runs in every sprint with a front end (added 28 Dec 2026, v1.2)
+Why: the comparison above was already required, yet sprints closed with "no browser is available" and a markup comparison in its place. Screens then shipped with lost branding, unreadable dark mode, a button bar that scrolled away and a failing production build. None of these shows in markup.
+
+1. **Every sprint that adds or changes a screen, a shared component or a stylesheet runs S31 before it closes**, for the screens of the sprint and all earlier screens.
+2. **No substitute.** A markup, class-name or text comparison never counts as this check. If Playwright's own browser cannot be downloaded, use an installed one (`channel: 'msedge'` or `'chrome'`). If the check still cannot run, the result is **NOT CHECKED**: the sprint stays open, and only the owner can accept that in writing.
+3. **Walk the real journey.** Besides opening each state by its address, go through the screens by clicking, and compare again after a full page reload. State that lives only in memory is lost there.
+4. **Also check, on every screen:** the device in dark colour scheme (`colorScheme: 'dark'`); content taller than the window (the pinned bars stay pinned, scrolled to top and bottom); and that the product fills the window as the HF page does.
+5. **The production build passes** (for example `next build`). A screen that only runs in development mode has not been delivered.
+6. **Start the harness early.** If the project has no UX harness, building it is the first task of the sprint. If a project rule forbids the packages it needs, ask the owner before the sprint starts.
+7. **Record** `S31 HF fidelity: <n> screens, <n> passed, <n> accepted, <n> failed` (or `NOT CHECKED: <reason>`) in the sprint `summary.md` and in `RELEASE.md`. A failure that is not fixed in the sprint is logged as a defect.

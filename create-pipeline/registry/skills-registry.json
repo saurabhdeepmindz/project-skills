@@ -520,7 +520,7 @@
    "applies_to": [
     "ui"
    ],
-   "done_check": "All UX screens pass or carry an accepted decision"
+   "done_check": "Run in every sprint with a front end, before it closes: all UX screens pass the pixel comparison in a browser or carry an accepted decision, and the production build passes; a markup comparison does not count"
   },
   {
    "id": "S44",

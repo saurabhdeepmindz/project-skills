@@ -3,7 +3,7 @@ name: prd-from-lld
 description: Story-driven replacement of the generic /prd command for projects that follow FRD -> EPICS -> STORIES -> LLD -> SUB-TASKS. Takes one story ID, copies that story's pseudo-code from the LLD folder into the source repository (only /prd copies), and writes the sprint PRD and TASKS from the sub-task document. Client-agnostic. Version 1.6 (27 Nov 2026: security and test-data lines in every task, security results folder, defect sprint mode; v1.5 in archive/, which also holds v1.0 to v1.2). The earlier title said v1.5 while this description said 1.3; both now say 1.6.
 ---
 
-# prd-from-lld (v1.9)
+# prd-from-lld (v1.10)
 
 Use as `/prd <STORY-ID>` (for example `/prd US-ADM01-017`). The generic `/prd` asks questions and invents tasks. Here the answers already exist in the story, the LLD and the sub-task document, so **ask only for what is missing**.
 
@@ -112,3 +112,6 @@ When the project's structure is folder-per-component, run the copy with `--layou
 
 ## Defect prevention in the defect sprint (added 30 Nov 2026, v1.9)
 In `/prd DEFECTS` the collect step also checks, for every defect, that the RCA category, the escape point, the **prevention recommendation**, the **artifacts to update** (LLD file and section, card, template, standard, skill) and the prevention sprint and tasks are filled (skill `analyse-defect-trends`). A missing item is asked for before the defect is planned. The sprint gets, per defect, a task for each artifact that must change (an LLD update is part of the fix proposal; a template or skill update is its own task) and a task that builds the prevention action. The release plan names the sprint that carries the prevention tasks and the line of its PRD. The closing task of the release writes the defect trend and the security defect report.
+
+## Step S31 task in every front-end sprint (added 28 Dec 2026, v1.10)
+Every TASKS file of a sprint that touches a screen, a shared component or a stylesheet, **including a defect sprint**, has a task "Step S31: HF fidelity check of all built screens and the production build" just before the closing regression (`check-hf-fidelity`, section "Pipeline step S31"). If the project has no UX harness yet, a task that builds it comes right after the baseline. A sprint without these tasks is incomplete.

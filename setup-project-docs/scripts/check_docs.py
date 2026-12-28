@@ -83,7 +83,7 @@ def main():
             txt = (r / 'RELEASE.md').read_text(encoding='utf-8') if (r / 'RELEASE.md').exists() else ''
             (notes if 'changed by the owner' in txt else bad).append(f'R5  {r.name}: {len(ss)} sprints (rule {a.sprints_per_release})')
         for s in ss:
-            if not re.fullmatch(r'S\d{2,}', s.name):
+            if not re.fullmatch(r'S\d{2,}(\.\d+)?', s.name):
                 bad.append(f'R2  {r.name}/{s.name}: sprint folder must be S<nn>')
                 continue
             seen.append(int(s.name[1:]))
