@@ -3,7 +3,7 @@ name: create-epic-lld
 description: Create the Low-Level Design (LLD) of one EPIC as one HTML-first document (Markdown source) with slices per story, class and method inventory, sub-task ID reservation, contract ownership, an Integration and Dependencies section, build order and test plan, and later the pseudo-code files. Works for any <CLIENT> project that went through create-epics and create-user-stories. Version 1.2 (27 Nov 2026: OWASP control table per epic (section 7a), reuse of the platform security classes, `@owasp` tag in pseudo-code, test plan by type, `check_owasp.py`, defect-fix marks; v1.1 in archive/). Earlier: 1.0 pilot 24 Nov 2026; 1.1 high-fidelity design 26 Nov 2026.
 ---
 
-# create-epic-lld (v1.6)
+# create-epic-lld (v1.7)
 
 Pipeline: `FRD -> EPICS -> USER STORIES -> LLD (+ pseudo-code) -> SUB-TASKS -> sprint plan`.
 This skill does **not** replace `/create-lld` or `FINAL-SKILL-06`; it borrows their slice idea and diagrams and adds the epic-level rules below. Do not edit those files.
@@ -137,3 +137,47 @@ Fakes are for unit tests. They are never the only implementation. The LLD of suc
 - the **module wiring** that provides the database implementation at run time, and the **app start-up** (`main.ts` or equivalent) that boots it, with its settings and a health check. If the platform does not have a database connection or a startable app yet, these are the **first sub-tasks of the foundation list**;
 - **integration tests on a real database engine** (a local container), including one that proves a tenant or owner cannot read another's rows where the data is scoped, and the seed data the tests and a local run need;
 - a slice file table that lists all of the above with sub-task IDs, so that the sprint plan cannot leave them out.
+
+## Schema design against the HLD data dictionary (added v1.7)
+The HLD data dictionary is a **design suggestion**. The **migrations are the authority**. A difference is allowed; a difference that nobody recorded is a defect. These rules hold for any ORM and migration tool the HLD names (ObjectionJS on Knex, Prisma, or another).
+
+### Before pass 1: read the dictionary table by table
+Read the data dictionary appendix and the logical data model of the HLD, not only its security and data sections. Name them in "Sources read".
+
+### Section "5a. Data dictionary reconciliation"
+One row for every dictionary table the epic owns or writes, and one for every table the LLD adds:
+
+`HLD table | LLD table | Columns missing, added or changed | Decision | Reason`
+
+- **Decision** is one of `same`, `changed`, `later` (name the epic that adds it), `not needed`, `new (not in HLD)`, or `open` (blue, with a suggested answer).
+- Compare **column by column**, including keys, unique rules, indexes, defaults and the retention rule of the table's note.
+- A table of the dictionary that no epic claims is listed in the foundation document, so it cannot be lost.
+
+### Schema quality checks (run over every table before pseudo-code)
+1. **Table names** are the real names, spelled the same in the LLD, the pseudo-code and the migration or schema. A class or file suffix such as `_model` is never part of a table name.
+2. **Tenant or owner scope**: the column, the data-layer filter and the database rule (for example row-level security). Say which tables are platform tables with no tenant column.
+3. **Foreign keys** between tables, including the tenant column where rows are scoped. A missing key has a stated reason (for example an id that points at more than one table).
+4. **Times**: `created_at` on every table; `updated_at` on every changeable table, and say what sets it.
+5. **History**: a choice or state that must be proved later (consent, approval, price, permission) is kept insert-only, not overwritten.
+6. **Retention**: every retention rule of the HLD has a named clean-up job, with the access it needs. Rows of unfinished flows that hold personal data have one too.
+7. **Repeat safety**: a repeat-protection record keeps a hash of the request, so a reused key with another request is refused.
+8. **One home for a secret**: passwords and tokens are stored in one place. Check that the tenant rules of that place let every kind of user use it.
+9. **Links to other areas**: each role or record that is limited to a dealer, branch or unit holds that id, or the LLD says where it comes from.
+10. **Languages**: a text shown to users has a place for every language the product offers.
+11. **Failure facts**: queued work and jobs keep who asked, the state and the last error.
+
+### How the rules look in the ORM of the project
+Write the LLD and pseudo-code in the terms of the HLD's ORM. Do not copy another project's wording.
+
+| Item | ObjectionJS on Knex | Prisma |
+|---|---|---|
+| Table definition | Knex migration file and a model class | `model` in `schema.prisma` (map the table name with `@@map`) and the SQL migration under `prisma/migrations/` |
+| Partial or filtered unique index, row policy, trigger, grant, check | SQL in the Knex migration | Hand-written SQL added to the migration (`prisma migrate dev --create-only`, then edit) |
+| Foreign key | `REFERENCES` in the migration; `relationMappings` in the model | `@relation` fields in the schema |
+| `updated_at` | Database trigger or a model hook | `@updatedAt` is set by the Prisma client only; use a trigger if anything else writes |
+| Changing a built table | New migration file | Change `schema.prisma` and add a new migration |
+
+For another tool, add the same rows to the Project Foundation before the first LLD.
+
+### Built tables
+An applied migration is never edited. A correction is a new migration with its own sub-task ID, plus the changes to the model, repository and service that use the column.

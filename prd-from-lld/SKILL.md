@@ -3,7 +3,7 @@ name: prd-from-lld
 description: Story-driven replacement of the generic /prd command for projects that follow FRD -> EPICS -> STORIES -> LLD -> SUB-TASKS. Takes one story ID, copies that story's pseudo-code from the LLD folder into the source repository (only /prd copies), and writes the sprint PRD and TASKS from the sub-task document. Client-agnostic. Version 1.6 (27 Nov 2026: security and test-data lines in every task, security results folder, defect sprint mode; v1.5 in archive/, which also holds v1.0 to v1.2). The earlier title said v1.5 while this description said 1.3; both now say 1.6.
 ---
 
-# prd-from-lld (v1.15)
+# prd-from-lld (v1.16)
 
 Use as `/prd <STORY-ID>` (for example `/prd US-ADM01-017`). The generic `/prd` asks questions and invents tasks. Here the answers already exist in the story, the LLD and the sub-task document, so **ask only for what is missing**.
 
@@ -129,3 +129,8 @@ If `docs/Pipeline/delivery-status.json` exists, the page does **not** update by 
 - After the copy, run `create-epic-lld/scripts/check_stack.py --root <project> --files docs/modules/<MODULE>/lld/<EPIC>/pseudo-code --lld <latest LLD md>` (full path). It must print PASS before the sprint files are written; an LLD without section "3a. Libraries from the HLD" goes back to `create-epic-lld`.
 - If a library of section 3a is not installed in the project, the first task after the baseline installs and configures it.
 - For a story that keeps data, TASKS.md has tasks for the migration, model, database repository, run-time wiring and the integration test on a real database. If the project has no database connection or startable app, those tasks come first. A story is never planned on in-memory fakes alone.
+
+## Schema corrections are tasks (added v1.16)
+- Read the LLD section "5a. Data dictionary reconciliation" (or "Schema corrections"). Every row for the story's tables that is not `same`, `later` or `not needed` has a task in TASKS.md, or the sprint PRD says why not.
+- A change to a built table is planned as a new migration (never an edit), with the code that fills and reads the new column, existing test data brought up to date, and its integration test.
+- Use the words of the HLD's ORM in the tasks (for example a Knex migration, or `schema.prisma` plus a Prisma migration).

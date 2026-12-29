@@ -3,7 +3,7 @@ name: dev-from-lld
 description: Story-driven replacement of the generic /dev command. Picks the next task from sprints/vN/TASKS.md, writes the named test cases first (TDD), elaborates the copied pseudo-code, saves test results and screenshots with the sprint and release (docs/releases/R<n>/sprints/S<nn>/test-results), re-runs all earlier sprints and releases as regression, runs the security scan, and keeps the LLD in step with the code (living LLD). Client-agnostic. Version 1.5 (27 Nov 2026: a defined security gate with the secure coding baseline controls and their security tests, test data seeding, security results folder, defect handling; v1.4 in archive/, which also holds v1.0 and v1.1). The earlier title said v1.4 while this description said 1.2; both now say 1.5.
 ---
 
-# dev-from-lld (v1.14)
+# dev-from-lld (v1.15)
 
 Use as `/dev`. One task per run. Do not call the generic `dev` skill; follow this file.
 
@@ -120,3 +120,9 @@ If `docs/Pipeline/delivery-status.json` exists, the page does **not** update by 
 - The closing task of a sprint runs `create-epic-lld/scripts/check_stack.py --root <project> --files <source folder> --manifests` (full path) and shows the banner `/dev checkpoint: HLD STACK CHECKED`. A failure in a file the sprint added or changed keeps the sprint open. Older failures are listed as defects, not hidden.
 - A story that keeps data is closed only when its migrations run up and down and its integration tests pass on a real database engine. If no engine can be started, write `DATABASE: NOT CHECKED` and leave the task open. Tests on fakes alone do not close it.
 - The same closing task starts each app of the sprint once and calls its health check.
+
+## Schema rules while building (added v1.15)
+- Table and column names come from the LLD exactly; a class suffix such as `_model` is never part of a table name. If the pseudo-code and the LLD disagree, stop and say so.
+- Never edit a migration that has been applied. Add a new one, in the way of the HLD's ORM (a new Knex file; or a `schema.prisma` change with a new Prisma migration, with policies, partial indexes and triggers added by hand to its SQL).
+- After a schema change run the migrations up on an empty database and on a copy that has data, then the integration tests.
+- A difference from the LLD found while coding is written into the LLD in the same piece of work.
